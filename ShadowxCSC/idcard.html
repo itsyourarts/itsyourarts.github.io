@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ID Card Maker — Free School & Office ID Card Design | ShadowxCSC</title>
+<meta name="description" content="Make professional ID cards online free. Front and back design, photo, QR code, barcode, custom colours, then download as PNG or print-ready PDF.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  .id-layout{display:grid;grid-template-columns:380px 1fr;gap:1.2rem;align-items:start}
+  @media(max-width:1050px){.id-layout{grid-template-columns:1fr}}
+  .cards-stage{display:flex;flex-wrap:wrap;gap:1.2rem;justify-content:center;background:#eef0f6;border-radius:14px;padding:1.4rem}
+  .idcard{width:340px;height:214px;border-radius:12px;overflow:hidden;position:relative;background:#fff;
+          box-shadow:0 12px 30px rgba(15,23,42,.2);font-family:'Segoe UI',Arial,sans-serif;color:#1f2937;font-size:9px}
+  .idcard .band{height:52px;background:linear-gradient(120deg,var(--idc,#6d28d9),var(--idc2,#4f46e5));color:#fff;display:flex;align-items:center;gap:8px;padding:0 12px}
+  .idcard .band .logo{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-weight:800;font-size:11px;flex:none;overflow:hidden}
+  .idcard .band .logo img{width:100%;height:100%;object-fit:contain}
+  .idcard .band h1{margin:0;font-size:12.5px;color:#fff;line-height:1.15}
+  .idcard .band p{margin:1px 0 0;font-size:7.5px;letter-spacing:.8px;text-transform:uppercase;opacity:.9}
+  .idcard .main{display:flex;gap:10px;padding:10px 12px}
+  .idcard .pic{width:66px;height:80px;border-radius:6px;background:#eef0f5;border:1.5px solid var(--idc,#6d28d9);overflow:hidden;flex:none;display:grid;place-items:center;color:#9aa3b2;font-size:7px;text-align:center}
+  .idcard .pic img{width:100%;height:100%;object-fit:cover}
+  .idcard .fields{flex:1;min-width:0}
+  .idcard .fields h2{margin:0 0 2px;font-size:12px;color:#111827}
+  .idcard .fields .role{color:var(--idc,#6d28d9);font-weight:700;font-size:8.5px;letter-spacing:.4px;text-transform:uppercase;margin-bottom:4px}
+  .idcard .fields table{width:100%;border-collapse:collapse;font-size:8px}
+  .idcard .fields td{padding:1.2px 0;vertical-align:top}
+  .idcard .fields td:first-child{color:#7a8496;width:44%}
+  .idcard .fields td:last-child{color:#1f2937;font-weight:600}
+  .idcard .strip{position:absolute;bottom:0;left:0;right:0;height:26px;background:#f7f8fc;border-top:1px solid #e8eaf2;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:7px;color:#6b7280}
+  .idcard .qr{position:absolute;right:10px;bottom:30px;background:#fff;padding:2px;border-radius:4px;box-shadow:0 2px 5px rgba(0,0,0,.1)}
+  .idcard .qr img{width:40px;height:40px;display:block}
+  /* back */
+  .idcard.back .band{height:30px}
+  .idcard.back .terms{padding:10px 12px;font-size:7.5px;color:#4b5563;line-height:1.5}
+  .idcard.back .terms ul{padding-left:11px;margin:2px 0}
+  .idcard.back .bc{position:absolute;bottom:34px;left:0;right:0;text-align:center}
+  .idcard.back .bc svg{max-width:230px;height:44px}
+  @media print{
+    .site-nav,.site-footer,.no-print,.page-head{display:none!important}
+    .cards-stage{background:#fff;padding:0;gap:6mm}
+    .idcard{box-shadow:none;border:1px dashed #bbb}
+  }
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="tools.html">Tools</a> › ID Card Maker</div>
+    <h1>ID Card Maker</h1>
+    <p>Front and back ID cards for schools, shops and offices — with photo, QR code and barcode. Preview updates live and prints at true card size.</p>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="id-layout">
+    <div class="no-print">
+      <div class="panel">
+        <div class="panel-title"><h3>Organisation</h3></div>
+        <div class="field"><label>Logo</label><input type="file" id="logo" accept="image/*"></div>
+        <div class="row"><div class="field"><label>Name</label><input type="text" id="c_org" value="Sunrise Public School"></div>
+        <div class="field"><label>Initials</label><input type="text" id="c_init" value="SPS" maxlength="4"></div></div>
+        <div class="field"><label>Sub line</label><input type="text" id="c_sub" value="Lucknow · Affiliated to CBSE"></div>
+        <div class="row"><div class="field"><label>Colour 1</label><input type="color" id="c_col1" value="#6d28d9"></div>
+        <div class="field"><label>Colour 2</label><input type="color" id="c_col2" value="#4338ca"></div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><h3>Card holder</h3></div>
+        <div class="field"><label>Photo</label><input type="file" id="photo" accept="image/*"></div>
+        <div class="field"><label>Name</label><input type="text" id="c_name" value="Aarav Sharma"></div>
+        <div class="row"><div class="field"><label>Role / class</label><input type="text" id="c_role" value="Class X-B · Roll 24"></div>
+        <div class="field"><label>ID number</label><input type="text" id="c_id" value="SPS-2026-0248"></div></div>
+        <div class="row"><div class="field"><label>Date of birth</label><input type="text" id="c_dob" value="14 Aug 2009"></div>
+        <div class="field"><label>Blood group</label><input type="text" id="c_blood" value="B+"></div></div>
+        <div class="row"><div class="field"><label>Valid till</label><input type="text" id="c_valid" value="31 Mar 2027"></div>
+        <div class="field"><label>Mobile</label><input type="text" id="c_phone" value="+91 98765 43210"></div></div>
+        <div class="field"><label>Address</label><input type="text" id="c_addr" value="Gomti Nagar, Lucknow"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><h3>Extras</h3></div>
+        <div class="field"><label>QR content</label><input type="text" id="c_qr" value="SPS-2026-0248|Aarav Sharma"></div>
+        <div class="field"><label>Barcode content</label><input type="text" id="c_bc" value="SPS-2026-0248"></div>
+        <div class="field"><label>Back side terms (one per line)</label>
+          <textarea id="c_terms" rows="3">This card is the property of the school.
+Loss of card must be reported immediately.
+Card must be worn inside the campus.
+Non-transferable.</textarea></div>
+        <div class="btn-row">
+          <button class="btn" id="dlPdf">⬇ Download PDF (both sides)</button>
+          <button class="btn btn-outline" id="dlPng">⬇ Front PNG</button>
+          <button class="btn btn-ghost" id="printBtn">🖨 Print</button>
+        </div>
+        <p class="status" id="status" style="margin-top:.6rem"></p>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel no-print" style="display:flex;justify-content:space-between;align-items:center">
+        <b style="color:var(--ink)">Preview</b><span class="small" style="color:var(--muted)">86 × 54 mm card</span>
+      </div>
+      <div class="cards-stage" id="stage">
+        <div class="idcard" id="front">
+          <div class="band">
+            <div class="logo" id="o_logo">SPS</div>
+            <div><h1 id="o_org">Sunrise Public School</h1><p id="o_sub">Lucknow · Affiliated to CBSE</p></div>
+          </div>
+          <div class="main">
+            <div class="pic" id="o_pic">Photo</div>
+            <div class="fields">
+              <h2 id="o_name">Aarav Sharma</h2>
+              <div class="role" id="o_role">Class X-B · Roll 24</div>
+              <table>
+                <tr><td>ID No.</td><td id="o_id">SPS-2026-0248</td></tr>
+                <tr><td>D.O.B.</td><td id="o_dob">14 Aug 2009</td></tr>
+                <tr><td>Blood gr.</td><td id="o_blood">B+</td></tr>
+                <tr><td>Mobile</td><td id="o_phone">+91 98765 43210</td></tr>
+                <tr><td>Valid till</td><td id="o_valid">31 Mar 2027</td></tr>
+              </table>
+            </div>
+          </div>
+          <div class="qr" id="o_qrbox"><img id="o_qr" alt="QR code"></div>
+          <div class="strip"><span id="o_addr">Gomti Nagar, Lucknow</span><span>Authorised Signatory</span></div>
+        </div>
+
+        <div class="idcard back" id="back">
+          <div class="band"><div><h1>Terms of use</h1></div></div>
+          <div class="terms" id="o_terms"></div>
+          <div class="bc"><svg id="o_barcode"></svg></div>
+          <div class="strip"><span id="o_org2">Sunrise Public School</span><span id="o_addr2">Gomti Nagar, Lucknow</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script src="assets/vendor/html2canvas.min.js"></script>
+<script src="assets/vendor/jspdf.umd.min.js"></script>
+<script src="assets/vendor/qrcode.min.js"></script>
+<script src="assets/vendor/jsbarcode.min.js"></script>
+<script src="assets/js/docpdf.js"></script>
+<script>
+(function(){
+  'use strict';
+  function v(id){ var n=document.getElementById(id); return n?n.value.trim():''; }
+  function set(id,val){ var n=document.getElementById(id); if(n) n.textContent=val; }
+
+  function render(){
+    var c1=v('c_col1'), c2=v('c_col2');
+    ['front','back'].forEach(function(id){
+      var n=document.getElementById(id);
+      n.style.setProperty('--idc',c1); n.style.setProperty('--idc2',c2);
+    });
+    set('o_org', v('c_org')); set('o_org2', v('c_org')); set('o_sub', v('c_sub'));
+    set('o_name', v('c_name')); set('o_role', v('c_role')); set('o_id', v('c_id'));
+    set('o_dob', v('c_dob')); set('o_blood', v('c_blood')); set('o_valid', v('c_valid'));
+    set('o_phone', v('c_phone')); set('o_addr', v('c_addr')); set('o_addr2', v('c_addr'));
+    var terms=v('c_terms').split('\n').filter(Boolean);
+    document.getElementById('o_terms').innerHTML = '<ul>'+terms.map(function(t){return '<li>'+SX.esc(t)+'</li>';}).join('')+'</ul>';
+
+    /* QR */
+    try{
+      var qr=qrcode(0,'M'); qr.addData(v('c_qr')||'ID'); qr.make();
+      document.getElementById('o_qr').src = qr.createDataURL(4,0);
+    }catch(e){}
+
+    /* barcode */
+    try{
+      JsBarcode('#o_barcode', v('c_bc')||'SPS-0001', {format:'CODE128', displayValue:true, fontSize:11, height:34, margin:0, width:1.6});
+    }catch(e){}
+  }
+  document.addEventListener('input', render);
+  document.addEventListener('change', render);
+
+  document.getElementById('logo').addEventListener('change', function(e){
+    var f=e.target.files[0]; if(!f) return;
+    var r=new FileReader();
+    r.onload=function(){ document.getElementById('o_logo').innerHTML='<img src="'+r.result+'" alt="Logo">'; };
+    r.readAsDataURL(f);
+  });
+  document.getElementById('photo').addEventListener('change', function(e){
+    var f=e.target.files[0]; if(!f) return;
+    var r=new FileReader();
+    r.onload=function(){ document.getElementById('o_pic').innerHTML='<img src="'+r.result+'" alt="Photo">'; };
+    r.readAsDataURL(f);
+  });
+
+  document.getElementById('dlPng').addEventListener('click', function(){
+    SXDoc.toPng(document.getElementById('front'),'idcard-front.png',{scale:3});
+  });
+  document.getElementById('dlPdf').addEventListener('click', async function(){
+    var st=document.getElementById('status'); st.className='status'; st.textContent='Rendering cards…';
+    try{
+      var jsPDF=window.jspdf.jsPDF;
+      var pdf=new jsPDF({unit:'mm',format:'a4'});
+      var c1=await SXDoc.toCanvas(document.getElementById('front'),3);
+      var c2=await SXDoc.toCanvas(document.getElementById('back'),3);
+      var w=86, h=54;
+      pdf.setFontSize(9); pdf.setTextColor(120);
+      pdf.text('Front', 105-w/2, 22, {align:'center'});
+      pdf.addImage(c1.toDataURL('image/jpeg',0.95),'JPEG',(210-w)/2,25,w,h);
+      pdf.text('Back', 105-w/2, 92, {align:'center'});
+      pdf.addImage(c2.toDataURL('image/jpeg',0.95),'JPEG',(210-w)/2,95,w,h);
+      pdf.setFontSize(7); pdf.setTextColor(150);
+      pdf.text('Card size 86 × 54 mm — print at 100% scale. Created with ShadowxCSC.', 105, 160, {align:'center'});
+      SX.download(pdf.output('blob'),'shadowxcsc-idcard.pdf');
+      st.className='status ok'; st.textContent='PDF with both sides downloaded.';
+      SX.toast('ID card PDF ready','ok');
+    }catch(e){ st.className='status err'; st.textContent='Failed: '+e.message; }
+  });
+  document.getElementById('printBtn').addEventListener('click',function(){ window.print(); });
+
+  render();
+})();
+</script>
+</body>
+</html>

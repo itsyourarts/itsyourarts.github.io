@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invoice Generator — Free GST Bill Format Download | ShadowxCSC</title>
+<meta name="description" content="Create a professional GST invoice online free. Add items, discount, GST rate, auto totals in words, then download a print-ready PDF or print directly.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  .inv-layout{display:grid;grid-template-columns:420px 1fr;gap:1.2rem;align-items:start}
+  @media(max-width:1120px){.inv-layout{grid-template-columns:1fr}}
+  .sheet-holder{background:#eef0f6;border-radius:14px;padding:1rem;overflow:auto}
+  .inv{background:#fff;width:100%;max-width:780px;margin:0 auto;padding:30px 34px 26px;box-shadow:0 14px 40px rgba(15,23,42,.16);
+       font-family:'Segoe UI',Arial,sans-serif;font-size:12px;color:#1f2937;position:relative}
+  .inv .hdr{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid var(--inv-accent,#6d28d9);padding-bottom:12px}
+  .inv .hdr .biz h1{margin:0;font-size:20px;color:#111827}
+  .inv .hdr .biz p{margin:2px 0;font-size:10.5px;color:#6b7280;line-height:1.5}
+  .inv .hdr .doc{text-align:right}
+  .inv .hdr .doc h2{margin:0 0 4px;font-size:17px;letter-spacing:2px;color:var(--inv-accent,#6d28d9);text-transform:uppercase}
+  .inv .hdr .doc p{margin:1px 0;font-size:10.5px;color:#4b5563}
+  .inv .parties{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+  .inv .parties h4{margin:0 0 4px;font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--inv-accent,#6d28d9)}
+  .inv .parties p{margin:1px 0;font-size:11px;color:#374151;line-height:1.5}
+  .inv table.items{width:100%;border-collapse:collapse;margin-top:6px}
+  .inv table.items th{background:#f5f3ff;color:#3b0f8f;font-size:9.5px;letter-spacing:.8px;text-transform:uppercase;padding:6px 7px;text-align:left;border:1px solid #e9e5f7}
+  .inv table.items td{padding:5px 7px;border:1px solid #eef0f5;font-size:11px;color:#374151}
+  .inv table.items td.num{text-align:right;white-space:nowrap}
+  .inv .totals{margin-top:10px;margin-left:auto;width:52%;border-collapse:collapse}
+  .inv .totals td{padding:4px 8px;font-size:11px;color:#374151}
+  .inv .totals td:last-child{text-align:right;white-space:nowrap}
+  .inv .totals tr.grand td{border-top:2px solid var(--inv-accent,#6d28d9);font-weight:800;font-size:13px;color:#111827;padding-top:6px}
+  .inv .words{margin-top:8px;font-size:10.5px;color:#4b5563;font-style:italic}
+  .inv .sign{margin-top:22px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+  .inv .sign .box{text-align:center;font-size:10px;color:#6b7280;border-top:1px dashed #cbd5e1;padding-top:4px;min-width:150px}
+  .inv .note{margin-top:12px;font-size:9.5px;color:#9ca3af;border-top:1px solid #f1f5f9;padding-top:6px}
+  .items-editor input{font-size:.82rem;padding:.35rem .45rem}
+  @media print{
+    .site-nav,.site-footer,.no-print{display:none!important}
+    .sheet-holder{background:#fff;padding:0}
+    .inv{box-shadow:none;max-width:none;padding:0}
+    .inv-layout{display:block}
+    @page{size:A4;margin:12mm}
+  }
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="tools.html">Tools</a> › Invoice Generator</div>
+    <h1>Invoice Generator</h1>
+    <p>Professional GST invoices for shops, freelancers and CSC operators. Line items, discount, tax, amount in words and a signature block — download as PDF and send.</p>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="inv-layout">
+    <div class="no-print">
+      <div class="panel">
+        <div class="panel-title"><h3>Your business</h3></div>
+        <div class="field"><label>Business name</label><input type="text" id="i_biz" value="Sharma Traders"></div>
+        <div class="field"><label>Address</label><input type="text" id="i_baddr" value="12/A Aminabad Market, Lucknow – 226018"></div>
+        <div class="row"><div class="field"><label>Phone</label><input type="text" id="i_bphone" value="+91 98765 43210"></div>
+        <div class="field"><label>GSTIN</label><input type="text" id="i_bgst" value="09ABCDE1234F1Z5"></div></div>
+        <div class="row"><div class="field"><label>Accent colour</label><input type="color" id="i_accent" value="#6d28d9"></div>
+        <div class="field"><label>Invoice label</label><select id="i_label"><option>Tax Invoice</option><option>Invoice</option><option>Bill of Supply</option><option>Quotation</option><option>Estimate</option></select></div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><h3>Invoice details</h3></div>
+        <div class="row"><div class="field"><label>Invoice no.</label><input type="text" id="i_no" value="INV-2026-001"></div>
+        <div class="field"><label>Date</label><input type="date" id="i_date"></div></div>
+        <div class="row"><div class="field"><label>Due date (optional)</label><input type="date" id="i_due"></div>
+        <div class="field"><label>Payment status</label><select id="i_status"><option>Unpaid</option><option>Paid</option><option>Partially paid</option></select></div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><h3>Bill to</h3></div>
+        <div class="field"><label>Customer name</label><input type="text" id="i_cname" value="Verma Kirana Store"></div>
+        <div class="field"><label>Address</label><input type="text" id="i_caddr" value="Sector 14, Indira Nagar, Lucknow"></div>
+        <div class="row"><div class="field"><label>Phone</label><input type="text" id="i_cphone" value="+91 91234 56789"></div>
+        <div class="field"><label>GSTIN</label><input type="text" id="i_cgst" value=""></div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><h3>Items</h3><button class="btn btn-sm btn-outline" id="addItem">+ Add item</button></div>
+        <div class="items-editor" id="items"></div>
+        <div class="row" style="margin-top:.8rem">
+          <div class="field"><label>Discount (₹)</label><input type="number" id="i_discount" value="0" min="0" step="1"></div>
+          <div class="field"><label>GST %</label><select id="i_gst"><option value="0">0% — exempt</option><option value="5">5%</option><option value="12" selected>12%</option><option value="18">18%</option><option value="28">28%</option></select></div>
+        </div>
+        <div class="field"><label>Notes / terms</label><textarea id="i_notes" rows="2">Goods once sold will not be taken back. Payment due within 15 days.</textarea></div>
+        <div class="btn-row">
+          <button class="btn" id="dlPdf">⬇ Download PDF</button>
+          <button class="btn btn-outline" id="printBtn">🖨 Print</button>
+          <button class="btn btn-ghost" id="dlPng">⬇ PNG</button>
+        </div>
+        <p class="status" id="status" style="margin-top:.6rem"></p>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel no-print" style="display:flex;justify-content:space-between;align-items:center">
+        <b style="color:var(--ink)">Invoice preview</b><span class="small" style="color:var(--muted)">A4</span>
+      </div>
+      <div class="sheet-holder">
+        <div class="inv" id="inv">
+          <div class="hdr">
+            <div class="biz">
+              <h1 id="o_biz">Sharma Traders</h1>
+              <p id="o_baddr"></p>
+              <p>Phone: <span id="o_bphone"></span></p>
+              <p>GSTIN: <span id="o_bgst"></span></p>
+            </div>
+            <div class="doc">
+              <h2 id="o_label">Tax Invoice</h2>
+              <p><b>No:</b> <span id="o_no"></span></p>
+              <p><b>Date:</b> <span id="o_date"></span></p>
+              <p><b>Due:</b> <span id="o_due"></span></p>
+              <p><b>Status:</b> <span id="o_status"></span></p>
+            </div>
+          </div>
+          <div class="parties">
+            <div><h4>Bill to</h4><p id="o_cname"></p><p id="o_caddr"></p><p id="o_cphone"></p><p id="o_cgst"></p></div>
+            <div><h4>Pay to</h4><p id="o_biz2"></p><p id="o_baddr2"></p><p id="o_bphone2"></p><p id="o_bgst2"></p></div>
+          </div>
+          <table class="items">
+            <thead><tr><th style="width:6%">#</th><th>Description</th><th style="width:10%">Qty</th><th style="width:16%">Rate</th><th style="width:18%">Amount</th></tr></thead>
+            <tbody id="o_items"></tbody>
+          </table>
+          <table class="totals">
+            <tr><td>Subtotal</td><td id="o_sub">₹0.00</td></tr>
+            <tr><td>Discount</td><td id="o_disc">₹0.00</td></tr>
+            <tr><td>Taxable value</td><td id="o_taxable">₹0.00</td></tr>
+            <tr><td>GST <span id="o_gstrate"></span></td><td id="o_tax">₹0.00</td></tr>
+            <tr class="grand"><td>Grand total</td><td id="o_total">₹0.00</td></tr>
+          </table>
+          <div class="words" id="o_words"></div>
+          <div class="sign">
+            <div class="box">Customer signature</div>
+            <div class="box">For <span id="o_signbiz"></span></div>
+          </div>
+          <div class="note" id="o_notes"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script src="assets/vendor/html2canvas.min.js"></script>
+<script src="assets/vendor/jspdf.umd.min.js"></script>
+<script src="assets/js/docpdf.js"></script>
+<script>
+(function(){
+  'use strict';
+  var items=[{desc:'Basmati Rice 25kg bag',qty:2,rate:2400},{desc:'Refined Sunflower Oil 15L',qty:3,rate:1750}];
+  function v(id){ var n=document.getElementById(id); return n?n.value.trim():''; }
+  function money(n){ return '₹'+Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+  function renderItemsEditor(){
+    document.getElementById('items').innerHTML = items.map(function(it,i){
+      return '<div class="row" style="grid-template-columns:1fr 70px 90px 32px;gap:.35rem;align-items:end;margin-bottom:.35rem">'+
+        '<div class="field" style="margin:0"><input type="text" data-i="'+i+'" data-k="desc" value="'+SX.esc(it.desc)+'" placeholder="Item description"></div>'+
+        '<div class="field" style="margin:0"><input type="number" data-i="'+i+'" data-k="qty" value="'+it.qty+'" min="0" step="1"></div>'+
+        '<div class="field" style="margin:0"><input type="number" data-i="'+i+'" data-k="rate" value="'+it.rate+'" min="0" step="1"></div>'+
+        '<button class="btn btn-sm btn-ghost" data-del="'+i+'" style="padding:.35rem .4rem">✕</button></div>';
+    }).join('');
+  }
+
+  document.getElementById('items').addEventListener('input', function(e){
+    var t=e.target;
+    if(t.dataset.i!==undefined){
+      var it=items[+t.dataset.i];
+      it[t.dataset.k] = t.dataset.k==='desc' ? t.value : (parseFloat(t.value)||0);
+      render();
+    }
+  });
+  document.getElementById('items').addEventListener('click', function(e){
+    var b=e.target.closest('[data-del]'); if(!b) return;
+    items.splice(+b.dataset.del,1); renderItemsEditor(); render();
+  });
+  document.getElementById('addItem').addEventListener('click', function(){
+    items.push({desc:'',qty:1,rate:0}); renderItemsEditor(); render();
+  });
+
+  function numToWords(n){
+    var a=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+    var b=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+    function two(x){ return x<20?a[x]:b[Math.floor(x/10)]+(x%10?' '+a[x%10]:''); }
+    function three(x){ return x>99 ? a[Math.floor(x/100)]+' hundred'+(x%100?' '+two(x%100):'') : two(x); }
+    if(n===0) return 'zero';
+    var out='';
+    var cr=Math.floor(n/10000000); n%=10000000;
+    var lk=Math.floor(n/100000); n%=100000;
+    var th=Math.floor(n/1000); n%=1000;
+    if(cr) out+=three(cr)+' crore ';
+    if(lk) out+=three(lk)+' lakh ';
+    if(th) out+=three(th)+' thousand ';
+    if(n) out+=three(n);
+    return out.trim();
+  }
+
+  function render(){
+    document.getElementById('inv').style.setProperty('--inv-accent', v('i_accent'));
+    function set(id,val){ var n=document.getElementById(id); if(n) n.textContent=val; }
+    set('o_biz', v('i_biz')); set('o_biz2', v('i_biz')); set('o_signbiz', v('i_biz'));
+    set('o_baddr', v('i_baddr')); set('o_baddr2', v('i_baddr'));
+    set('o_bphone', v('i_bphone')); set('o_bphone2', v('i_bphone'));
+    set('o_bgst', v('i_bgst')); set('o_bgst2', v('i_bgst'));
+    set('o_label', v('i_label'));
+    set('o_no', v('i_no'));
+    set('o_date', v('i_date')); set('o_due', v('i_due')||'—'); set('o_status', v('i_status'));
+    set('o_cname', v('i_cname')); set('o_caddr', v('i_caddr')); set('o_cphone', v('i_cphone')); set('o_cgst', v('i_cgst')?('GSTIN: '+v('i_cgst')):'');
+    set('o_notes', v('i_notes'));
+
+    var sub=0;
+    document.getElementById('o_items').innerHTML = items.map(function(it,i){
+      var amt=(it.qty||0)*(it.rate||0); sub+=amt;
+      return '<tr><td>'+(i+1)+'</td><td>'+SX.esc(it.desc||'—')+'</td><td class="num">'+it.qty+'</td><td class="num">'+money(it.rate)+'</td><td class="num">'+money(amt)+'</td></tr>';
+    }).join('') || '<tr><td colspan="5" style="text-align:center;color:#9ca3af">No items</td></tr>';
+
+    var disc=Math.max(0,parseFloat(v('i_discount'))||0);
+    disc=Math.min(disc,sub);
+    var taxable=sub-disc;
+    var rate=parseFloat(v('i_gst'))||0;
+    var tax=taxable*rate/100;
+    var total=taxable+tax;
+
+    set('o_sub', money(sub)); set('o_disc', money(disc)); set('o_taxable', money(taxable));
+    set('o_gstrate', rate?('@ '+rate+'%'):''); set('o_tax', money(tax)); set('o_total', money(total));
+    document.getElementById('o_words').textContent = 'Amount in words: Rupees '+numToWords(Math.round(total))+' only.';
+  }
+
+  document.addEventListener('input', render);
+  document.addEventListener('change', render);
+
+  var d=new Date();
+  document.getElementById('i_date').value = d.toISOString().slice(0,10);
+  var due=new Date(d.getTime()+15*86400000);
+  document.getElementById('i_due').value = due.toISOString().slice(0,10);
+
+  document.getElementById('dlPdf').addEventListener('click', async function(){
+    var st=document.getElementById('status'); st.className='status'; st.textContent='Building PDF…';
+    try{
+      await SXDoc.toPdf(document.getElementById('inv'), 'invoice-'+(v('i_no')||'draft')+'.pdf','a4');
+      st.className='status ok'; st.textContent='Invoice PDF downloaded.';
+      SX.toast('Invoice ready','ok');
+    }catch(e){ st.className='status err'; st.textContent='Failed: '+e.message; }
+  });
+  document.getElementById('dlPng').addEventListener('click', function(){ SXDoc.toPng(document.getElementById('inv'),'invoice.png'); });
+  document.getElementById('printBtn').addEventListener('click',function(){ window.print(); });
+
+  renderItemsEditor();
+  render();
+})();
+</script>
+</body>
+</html>

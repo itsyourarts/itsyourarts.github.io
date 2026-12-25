@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meta Glasses EXIF Injector — Add Camera Metadata to Photos | ShadowxCSC</title>
+<meta name="description" content="Add smart-glasses camera metadata (Make, Model, Software, DateTime) to any JPEG. Useful for testing photo metadata tools and the 3D spin story effect.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  .exif-table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:.6rem}
+  .exif-table td{padding:.35rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
+  .exif-table td:first-child{color:var(--muted);width:38%;font-weight:600}
+  .exif-table td:last-child{color:var(--ink);font-family:ui-monospace,monospace;word-break:break-word}
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="tools.html">Tools</a> › Meta Glasses EXIF</div>
+    <h1>Meta Glasses EXIF Injector</h1>
+    <p>Write camera metadata into a JPEG: <span class="mono">Make</span>, <span class="mono">Model</span>, <span class="mono">Software</span> and <span class="mono">DateTime</span>. Handy for testing metadata readers, DAM pipelines and the “3D spin” style story effect.</p>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="tool-shell">
+    <div>
+      <div class="panel">
+        <div class="panel-title"><h2>1 · Select a JPEG</h2><span class="status" id="status">Ready</span></div>
+        <div class="drop" id="drop">
+          <div class="ico">◎</div>
+          <strong>Drop a .jpg / .jpeg photo or click to browse</strong>
+          <span class="small">JPEG only — PNG and HEIC do not carry EXIF this way</span>
+          <input type="file" id="fileInput" accept="image/jpeg" class="hidden">
+        </div>
+        <ul class="filelist" id="fileList"></ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><h3>2 · Metadata values</h3></div>
+        <div class="row">
+          <div class="field"><label for="make">Make</label><input type="text" id="make" value="Meta Platforms Technologies"></div>
+          <div class="field"><label for="model">Model</label><input type="text" id="model" value="Ray-Ban Meta Smart Glasses"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="software">Software</label><input type="text" id="software" value="Meta AI Camera 12.0"></div>
+          <div class="field"><label for="dt">Date &amp; time</label><input type="text" id="dt" placeholder="2026:01:01 12:00:00"></div>
+        </div>
+        <label class="check" style="margin-bottom:.8rem"><input type="checkbox" id="stripOld" checked> Replace any existing EXIF block</label>
+        <div class="btn-row">
+          <button class="btn" id="run" disabled>◎ Inject EXIF</button>
+          <button class="btn btn-outline" id="dl" disabled>⬇ Download JPEG</button>
+          <button class="btn btn-ghost" id="read" disabled>🔍 Read current EXIF</button>
+        </div>
+        <p class="status" id="result" style="margin-top:.7rem"></p>
+      </div>
+
+      <div class="panel hidden" id="outPanel">
+        <div class="panel-title"><h3>Resulting metadata</h3><span class="small" id="sizeInfo"></span></div>
+        <table class="exif-table" id="exifTable"></table>
+        <div class="preview-box" style="margin-top:.9rem"><img id="outImg" alt="Output preview"></div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="side-card">
+        <h3>What this actually does</h3>
+        <p class="small" style="color:var(--muted);margin:0">
+          It rewrites the JPEG <b>APP1 / Exif</b> segment with a small TIFF block containing the tags you choose. Pixels are untouched — file size moves by only a few hundred bytes.
+        </p>
+      </div>
+      <div class="side-card" style="margin-top:1rem">
+        <h3>Note on platform effects</h3>
+        <p class="small" style="color:var(--muted);margin:0">
+          Some apps decide which camera UI or effect to show by reading these tags. Whether a specific effect unlocks depends on that app's server-side checks, which we cannot control — this tool only writes honest metadata fields.
+        </p>
+      </div>
+      <div class="side-card" style="margin-top:1rem">
+        <h3>Related</h3>
+        <ul class="side-links">
+          <li><span class="dot"></span><a href="image-convert.html">Image converter</a></li>
+          <li><span class="dot"></span><a href="image-compress.html">Image compressor</a></li>
+          <li><span class="dot"></span><a href="passport.html">Passport photo</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <section>
+    <h2 style="font-size:1.3rem">FAQ</h2>
+    <details class="faq"><summary>Will the photo quality change?</summary><p>No. Only the metadata segment is rebuilt; the compressed image data is copied byte for byte.</p></details>
+    <details class="faq"><summary>Which tags are written?</summary><p>IFD0 with Make (0x010F), Model (0x0110), Software (0x0131) and DateTime (0x0132), all as ASCII values in a little-endian TIFF header.</p></details>
+    <details class="faq"><summary>Is my photo uploaded?</summary><p>Never. The byte surgery happens in this tab.</p></details>
+  </section>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script>
+(function(){
+  'use strict';
+  var file=null, outBlob=null;
+  var el={drop:document.getElementById('drop'),input:document.getElementById('fileInput'),list:document.getElementById('fileList'),
+    status:document.getElementById('status'),result:document.getElementById('result'),run:document.getElementById('run'),
+    dl:document.getElementById('dl'),read:document.getElementById('read'),outPanel:document.getElementById('outPanel'),
+    exifTable:document.getElementById('exifTable'),outImg:document.getElementById('outImg'),sizeInfo:document.getElementById('sizeInfo')};
+
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function nowExif(){
+    var d=new Date();
+    return d.getFullYear()+':'+pad(d.getMonth()+1)+':'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+  }
+  document.getElementById('dt').value = nowExif();
+
+  el.drop.addEventListener('click',function(){el.input.click();});
+  ['dragenter','dragover'].forEach(function(e){el.drop.addEventListener(e,function(ev){ev.preventDefault();el.drop.classList.add('drag');});});
+  ['dragleave','drop'].forEach(function(e){el.drop.addEventListener(e,function(ev){ev.preventDefault();el.drop.classList.remove('drag');});});
+  el.drop.addEventListener('drop',function(e){ if(e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]); });
+  el.input.addEventListener('change',function(){ if(el.input.files[0]) setFile(el.input.files[0]); });
+
+  function setFile(f){
+    if(!/jpe?g$/i.test(f.name)){ el.status.textContent='Please choose a JPEG file.'; el.status.className='status err'; return; }
+    file=f; outBlob=null;
+    el.list.innerHTML='<li><span>🖼</span><span class="name">'+SX.esc(f.name)+'</span><span class="size">'+SX.fmtBytes(f.size)+'</span></li>';
+    el.status.textContent='JPEG loaded'; el.status.className='status ok';
+    el.run.disabled=el.read.disabled=false; el.dl.disabled=true;
+  }
+
+  /* ---- minimal EXIF (APP1) writer ---- */
+  function buildExifTiff(entries){
+    /* entries: [{tag, text}] */
+    var enc=new TextEncoder();
+    var list=entries.map(function(e){ return {tag:e.tag, bytes:enc.encode(e.text+'\u0000')}; });
+    list.sort(function(a,b){ return a.tag-b.tag; });
+    var ifdSize=2+list.length*12+4;
+    var dataStart=8+ifdSize;
+    var dataLen=list.reduce(function(a,b){ return a+b.bytes.length; },0);
+    var buf=new ArrayBuffer(8+ifdSize+dataLen);
+    var dv=new DataView(buf), u8=new Uint8Array(buf);
+    u8[0]=0x49; u8[1]=0x49;          /* 'II' little endian */
+    dv.setUint16(2,42,true);
+    dv.setUint32(4,8,true);          /* IFD0 offset */
+    dv.setUint16(8,list.length,true);
+
+    var off=10, dataOff=dataStart;
+    list.forEach(function(item){
+      dv.setUint16(off,item.tag,true);
+      dv.setUint16(off+2,2,true);            /* ASCII */
+      dv.setUint32(off+4,item.bytes.length,true);
+      if(item.bytes.length<=4){
+        for(var i=0;i<item.bytes.length;i++) u8[off+8+i]=item.bytes[i];
+      }else{
+        dv.setUint32(off+8,dataOff,true);
+        u8.set(item.bytes,dataOff);
+        dataOff+=item.bytes.length;
+      }
+      off+=12;
+    });
+    dv.setUint32(off,0,true); /* next IFD */
+    return new Uint8Array(buf);
+  }
+
+  function buildApp1(tiff){
+    var payloadLen = 6 + tiff.length;          /* "Exif\0\0" + tiff */
+    var seg = new Uint8Array(2 + 2 + payloadLen);
+    seg[0]=0xFF; seg[1]=0xE1;
+    seg[2]=((payloadLen+2)>>8)&0xFF; seg[3]=(payloadLen+2)&0xFF;
+    seg[4]=0x45; seg[5]=0x78; seg[6]=0x69; seg[7]=0x66; seg[8]=0x00; seg[9]=0x00;
+    seg.set(tiff,10);
+    return seg;
+  }
+
+  function spliceJpeg(bytes, newApp1, stripOld){
+    /* walk segments; copy everything except Exif APP1 when stripping */
+    var parts=[];
+    parts.push(bytes.slice(0,2)); /* SOI */
+    var i=2;
+    while(i < bytes.length-1){
+      if(bytes[i]!==0xFF) { /* malformed — copy the remainder as-is */
+        parts.push(bytes.slice(i)); i=bytes.length; break;
+      }
+      var marker=bytes[i+1];
+      if(marker===0xD8 || (marker>=0xD0 && marker<=0xD7) || marker===0x01){ i+=2; continue; }
+      if(marker===0xDA || marker===0xD9){ /* start of scan: copy rest */
+        parts.push(bytes.slice(i)); i=bytes.length; break;
+      }
+      var len=(bytes[i+2]<<8)|bytes[i+3];
+      var isExif = marker===0xE1 && bytes[i+4]===0x45 && bytes[i+5]===0x78 && bytes[i+6]===0x69 && bytes[i+7]===0x66;
+      if(!(isExif && stripOld)){
+        parts.push(bytes.slice(i, i+2+len));
+      }
+      i += 2 + len;
+    }
+    /* insert new APP1 right after SOI (before other segments is legal and widely read) */
+    var total=parts.reduce(function(a,p){ return a+p.length; },0)+newApp1.length;
+    var out=new Uint8Array(total);
+    var pos=0;
+    out.set(parts[0],0); pos=parts[0].length;
+    out.set(newApp1,pos); pos+=newApp1.length;
+    for(var k=1;k<parts.length;k++){ out.set(parts[k],pos); pos+=parts[k].length; }
+    return out;
+  }
+
+  function readExifStrings(bytes){
+    /* very small reader: find APP1 Exif, dump ASCII tags we know */
+    var found={};
+    for(var i=2;i<bytes.length-8;i++){
+      if(bytes[i]===0xFF && bytes[i+1]===0xE1 && bytes[i+4]===0x45 && bytes[i+5]===0x78){
+        var len=(bytes[i+2]<<8)|bytes[i+3];
+        var tiffStart=i+10;
+        var dv=new DataView(bytes.buffer, bytes.byteOffset);
+        try{
+          var le = dv.getUint16(tiffStart + 2, true) === 42;   /* II*\0 → little endian */
+          if(!le && dv.getUint16(tiffStart + 2, false) !== 42) throw new Error('not tiff');
+          var ifdOff=dv.getUint32(tiffStart+4,le);
+          var count=dv.getUint16(tiffStart+ifdOff,le);
+          var names={0x010F:'Make',0x0110:'Model',0x0131:'Software',0x0132:'DateTime'};
+          for(var e=0;e<count;e++){
+            var eo=tiffStart+ifdOff+2+e*12;
+            var tag=dv.getUint16(eo,le), type=dv.getUint16(eo+2,le), cnt=dv.getUint32(eo+4,le);
+            var valOff=dv.getUint32(eo+8,le);
+            if(type===2 && names[tag]){
+              var s='';
+              if(cnt<=4){ for(var c=0;c<cnt;c++) s+=String.fromCharCode(bytes[eo+8+c]); }
+              else { for(var c2=0;c2<cnt;c2++){ var ch=bytes[tiffStart+valOff+c2]; if(ch) s+=String.fromCharCode(ch); } }
+              found[names[tag]]=s.replace(/\0/g,'');
+            }
+          }
+        }catch(err){}
+        break;
+      }
+    }
+    return found;
+  }
+
+  el.run.addEventListener('click',async function(){
+    if(!file) return;
+    el.run.disabled=true;
+    try{
+      var buf=new Uint8Array(await file.arrayBuffer());
+      var tiff=buildExifTiff([
+        {tag:0x010F, text:document.getElementById('make').value},
+        {tag:0x0110, text:document.getElementById('model').value},
+        {tag:0x0131, text:document.getElementById('software').value},
+        {tag:0x0132, text:document.getElementById('dt').value||nowExif()}
+      ]);
+      var out=spliceJpeg(buf, buildApp1(tiff), document.getElementById('stripOld').checked);
+      outBlob=new Blob([out],{type:'image/jpeg'});
+      var url=URL.createObjectURL(outBlob);
+      el.outImg.src=url;
+      el.outPanel.classList.remove('hidden');
+      showExif(readExifStrings(new Uint8Array(out)));
+      el.sizeInfo.textContent=SX.fmtBytes(file.size)+' → '+SX.fmtBytes(outBlob.size);
+      el.dl.disabled=false;
+      el.result.className='status ok';
+      el.result.textContent='EXIF written successfully. Pixels were not re-encoded.';
+      SX.toast('Metadata injected','ok');
+    }catch(e){
+      console.error(e);
+      el.result.className='status err';
+      el.result.textContent='Failed: '+e.message;
+    }
+    el.run.disabled=false;
+  });
+
+  el.read.addEventListener('click',async function(){
+    if(!file) return;
+    var bytes=new Uint8Array(await file.arrayBuffer());
+    var tags=readExifStrings(bytes);
+    el.outPanel.classList.remove('hidden');
+    el.outImg.src=URL.createObjectURL(file);
+    showExif(tags);
+    el.result.className='status';
+    el.result.textContent=Object.keys(tags).length?'Existing EXIF found.':'No Make/Model tags were found in this file.';
+  });
+
+  function showExif(tags){
+    var rows=[['Make','make'],['Model','model'],['Software','software'],['DateTime','dt']];
+    el.exifTable.innerHTML=rows.map(function(r){
+      return '<tr><td>'+r[0]+'</td><td>'+(SX.esc(tags[r[0]]||'—'))+'</td></tr>';
+    }).join('');
+  }
+
+  el.dl.addEventListener('click',function(){
+    if(outBlob) SX.download(outBlob, file.name.replace(/\.jpe?g$/i,'')+'-meta.jpg');
+  });
+})();
+</script>
+</body>
+</html>

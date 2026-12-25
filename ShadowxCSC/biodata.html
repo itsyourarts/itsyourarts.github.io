@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marriage Biodata Maker — Free Shaadi Biodata Format | ShadowxCSC</title>
+<meta name="description" content="Create a beautiful marriage biodata online free with photo, family details, education and contact. Live preview, print-ready PDF download, no watermark.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  .bio-layout{display:grid;grid-template-columns:380px 1fr;gap:1.2rem;align-items:start}
+  @media(max-width:1050px){.bio-layout{grid-template-columns:1fr}}
+  .sheet-holder{background:#eef0f6;border-radius:14px;padding:1rem;overflow:auto}
+  .bio{background:#fff;width:100%;max-width:740px;margin:0 auto;padding:0 0 26px;box-shadow:0 14px 40px rgba(15,23,42,.16);
+       font-family:Georgia,'Times New Roman',serif;color:#3b2d1f;position:relative;overflow:hidden}
+  .bio .banner{background:linear-gradient(135deg,#7c2d12,#b45309);color:#fff5e6;text-align:center;padding:20px 16px 16px;position:relative}
+  .bio .banner::after{content:"❁ ❁ ❁";display:block;font-size:10px;letter-spacing:6px;opacity:.7;margin-top:4px}
+  .bio .banner h1{margin:0;font-size:26px;color:#fff5e6;letter-spacing:.5px}
+  .bio .banner p{margin:3px 0 0;font-size:11.5px;letter-spacing:2.5px;text-transform:uppercase;opacity:.85}
+  .bio .body{padding:18px 26px 0;display:grid;grid-template-columns:110px 1fr;gap:18px}
+  .bio .photo{width:110px;height:136px;border:2px solid #b45309;border-radius:4px;overflow:hidden;background:#f5ede2;display:grid;place-items:center;font-size:10px;color:#a98a6a;text-align:center}
+  .bio .photo img{width:100%;height:100%;object-fit:cover}
+  .bio table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .bio table td{padding:3.5px 0;vertical-align:top}
+  .bio table td:first-child{width:38%;color:#8a6a48;font-weight:600}
+  .bio table td:last-child{color:#2f2318}
+  .bio h2{font-size:12px;text-transform:uppercase;letter-spacing:1.6px;color:#b45309;border-bottom:1px solid #eddcc4;padding-bottom:3px;margin:16px 26px 8px;font-family:'Segoe UI',Arial,sans-serif}
+  .bio .two{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;padding:0 26px}
+  .bio .foot{margin:16px 26px 0;border-top:1px dashed #e0cdb3;padding-top:8px;font-size:10.5px;color:#a08466;text-align:center}
+  @media print{
+    .site-nav,.site-footer,.no-print{display:none!important}
+    .sheet-holder{background:#fff;padding:0}
+    .bio{box-shadow:none;max-width:none}
+    .bio-layout{display:block}
+  }
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="tools.html">Tools</a> › Marriage Biodata</div>
+    <h1>Marriage Biodata Maker</h1>
+    <p>Fill in the details and get a traditional, elegant biodata with photo — ready to print or share as a PDF. Works for every community format, and you can rename any label.</p>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="bio-layout">
+    <div class="no-print">
+      <div class="panel">
+        <div class="panel-title"><h3>Photo</h3></div>
+        <input type="file" id="photo" accept="image/*">
+        <div class="field" style="margin-top:.7rem"><label>Photo shape</label>
+          <select id="photoShape"><option value="rounded">Rounded rectangle</option><option value="circle">Circle</option></select>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><h3>Personal details</h3></div>
+        <div class="row"><div class="field"><label>Full name</label><input type="text" id="b_name" value="Priya Sharma"></div>
+        <div class="field"><label>Heading</label><input type="text" id="b_heading" value="Marriage Biodata"></div></div>
+        <div class="row"><div class="field"><label>Date of birth</label><input type="text" id="b_dob" value="14 Aug 1997"></div>
+        <div class="field"><label>Time of birth</label><input type="text" id="b_tob" value="06:45 AM"></div></div>
+        <div class="row"><div class="field"><label>Place of birth</label><input type="text" id="b_pob" value="Lucknow, UP"></div>
+        <div class="field"><label>Height</label><input type="text" id="b_height" value="5 ft 4 in (163 cm)"></div></div>
+        <div class="row"><div class="field"><label>Complexion</label><input type="text" id="b_complexion" value="Fair"></div>
+        <div class="field"><label>Blood group</label><input type="text" id="b_blood" value="B+"></div></div>
+        <div class="row"><div class="field"><label>Religion</label><input type="text" id="b_religion" value="Hindu"></div>
+        <div class="field"><label>Caste / sub-caste</label><input type="text" id="b_caste" value="Brahmin (Kanyakubj)"></div></div>
+        <div class="row"><div class="field"><label>Gotra / Rashi</label><input type="text" id="b_rashi" value="Bharadwaj / Kanya"></div>
+        <div class="field"><label>Manglik</label><input type="text" id="b_manglik" value="No"></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><h3>Education &amp; career</h3></div>
+        <div class="field"><label>Highest qualification</label><input type="text" id="b_edu" value="M.Sc. Computer Science"></div>
+        <div class="row"><div class="field"><label>Occupation</label><input type="text" id="b_job" value="Software Engineer"></div>
+        <div class="field"><label>Annual income</label><input type="text" id="b_income" value="₹ 8.5 LPA"></div></div>
+        <div class="field"><label>Workplace</label><input type="text" id="b_work" value="Infosys, Pune"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><h3>Family</h3></div>
+        <div class="row"><div class="field"><label>Father</label><input type="text" id="b_father" value="Mr. Rakesh Sharma"></div>
+        <div class="field"><label>Father's occupation</label><input type="text" id="b_focc" value="Retired Bank Manager"></div></div>
+        <div class="row"><div class="field"><label>Mother</label><input type="text" id="b_mother" value="Mrs. Sunita Sharma"></div>
+        <div class="field"><label>Mother's occupation</label><input type="text" id="b_mocc" value="Homemaker"></div></div>
+        <div class="field"><label>Siblings</label><input type="text" id="b_sib" value="1 younger brother (student)"></div>
+        <div class="field"><label>Family address</label><input type="text" id="b_addr" value="Gomti Nagar, Lucknow, Uttar Pradesh"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><h3>Contact &amp; preferences</h3></div>
+        <div class="row"><div class="field"><label>Mobile</label><input type="text" id="b_phone" value="+91 98765 43210"></div>
+        <div class="field"><label>Email</label><input type="text" id="b_email" value="priya.sharma@email.com"></div></div>
+        <div class="field"><label>Hobbies / about</label><input type="text" id="b_hobbies" value="Classical music, cooking, travelling"></div>
+        <div class="field"><label>Partner expectations</label><input type="text" id="b_expect" value="Well-educated, family-oriented, professional"></div>
+        <div class="btn-row" style="margin-top:.7rem">
+          <button class="btn" id="dlPdf">⬇ Download PDF</button>
+          <button class="btn btn-outline" id="printBtn">🖨 Print</button>
+          <button class="btn btn-ghost" id="dlPng">⬇ PNG</button>
+        </div>
+        <p class="status" id="status" style="margin-top:.6rem"></p>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel no-print" style="display:flex;justify-content:space-between;align-items:center">
+        <b style="color:var(--ink)">Preview</b><span class="small" style="color:var(--muted)">A4 · ready to print</span>
+      </div>
+      <div class="sheet-holder">
+        <div class="bio" id="bio">
+          <div class="banner"><h1 id="o_name">Priya Sharma</h1><p id="o_heading">Marriage Biodata</p></div>
+          <div class="body">
+            <div class="photo" id="o_photo">Photo</div>
+            <div>
+              <table>
+                <tr><td>Date of birth</td><td id="o_dob"></td></tr>
+                <tr><td>Time / place</td><td id="o_tob"></td></tr>
+                <tr><td>Height</td><td id="o_height"></td></tr>
+                <tr><td>Complexion</td><td id="o_complexion"></td></tr>
+                <tr><td>Blood group</td><td id="o_blood"></td></tr>
+                <tr><td>Religion</td><td id="o_religion"></td></tr>
+                <tr><td>Gotra / Rashi</td><td id="o_rashi"></td></tr>
+                <tr><td>Manglik</td><td id="o_manglik"></td></tr>
+              </table>
+            </div>
+          </div>
+          <h2>Education &amp; Career</h2>
+          <div class="two" id="o_eduBlock"></div>
+          <h2>Family Details</h2>
+          <div class="two" id="o_famBlock"></div>
+          <h2>About &amp; Expectations</h2>
+          <div class="two" id="o_aboutBlock"></div>
+          <h2>Contact</h2>
+          <div class="two" id="o_contactBlock"></div>
+          <div class="foot">Created with ShadowxCSC · free biodata maker</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script src="assets/vendor/html2canvas.min.js"></script>
+<script src="assets/vendor/jspdf.umd.min.js"></script>
+<script src="assets/js/docpdf.js"></script>
+<script>
+(function(){
+  'use strict';
+  function v(id){ var n=document.getElementById(id); return n?n.value.trim():''; }
+  function row(label,val){ return val? '<div style="margin-bottom:5px"><b style="color:#8a6a48;font-size:11px;text-transform:uppercase;letter-spacing:.6px">'+label+'</b><div style="font-size:12.5px">'+SX.esc(val)+'</div></div>' : ''; }
+
+  function render(){
+    document.getElementById('o_name').textContent = v('b_name')||'Your Name';
+    document.getElementById('o_heading').textContent = v('b_heading')||'Marriage Biodata';
+    document.getElementById('o_dob').textContent = v('b_dob');
+    document.getElementById('o_tob').textContent = [v('b_tob'),v('b_pob')].filter(Boolean).join(', ');
+    document.getElementById('o_height').textContent = v('b_height');
+    document.getElementById('o_complexion').textContent = v('b_complexion');
+    document.getElementById('o_blood').textContent = v('b_blood');
+    document.getElementById('o_religion').textContent = [v('b_religion'),v('b_caste')].filter(Boolean).join(' · ');
+    document.getElementById('o_rashi').textContent = v('b_rashi');
+    document.getElementById('o_manglik').textContent = v('b_manglik');
+
+    document.getElementById('o_eduBlock').innerHTML = row('Qualification',v('b_edu'))+row('Occupation',v('b_job'))+row('Income',v('b_income'))+row('Workplace',v('b_work'));
+    document.getElementById('o_famBlock').innerHTML = row('Father',[v('b_father'),v('b_focc')].filter(Boolean).join(' — '))+row('Mother',[v('b_mother'),v('b_mocc')].filter(Boolean).join(' — '))+row('Siblings',v('b_sib'))+row('Address',v('b_addr'));
+    document.getElementById('o_aboutBlock').innerHTML = row('Hobbies',v('b_hobbies'))+row('Expectations',v('b_expect'));
+    document.getElementById('o_contactBlock').innerHTML = row('Mobile',v('b_phone'))+row('Email',v('b_email'));
+  }
+  document.addEventListener('input', render);
+
+  var photoUrl=null;
+  document.getElementById('photo').addEventListener('change', function(e){
+    var f=e.target.files[0]; if(!f) return;
+    var r=new FileReader();
+    r.onload=function(){
+      photoUrl=r.result;
+      var box=document.getElementById('o_photo');
+      box.innerHTML='<img src="'+photoUrl+'" alt="Biodata photo">';
+    };
+    r.readAsDataURL(f);
+  });
+  document.getElementById('photoShape').addEventListener('change',function(e){
+    var box=document.getElementById('o_photo');
+    box.style.borderRadius = e.target.value==='circle' ? '50%' : '4px';
+  });
+
+  document.getElementById('dlPdf').addEventListener('click', async function(){
+    var st=document.getElementById('status');
+    st.className='status'; st.textContent='Building PDF…';
+    try{
+      await SXDoc.toPdf(document.getElementById('bio'),'shadowxcsc-biodata.pdf','a4');
+      st.className='status ok'; st.textContent='PDF downloaded.';
+      SX.toast('Biodata PDF ready','ok');
+    }catch(e){ st.className='status err'; st.textContent='Failed: '+e.message; }
+  });
+  document.getElementById('dlPng').addEventListener('click', async function(){
+    await SXDoc.toPng(document.getElementById('bio'),'shadowxcsc-biodata.png');
+  });
+  document.getElementById('printBtn').addEventListener('click',function(){ window.print(); });
+
+  render();
+})();
+</script>
+</body>
+</html>

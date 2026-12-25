@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Editor — Merge, Split, Rotate & Delete Pages Free | ShadowxCSC</title>
+<meta name="description" content="Free online PDF editor: merge multiple PDFs, reorder pages by drag and drop, rotate, delete pages and split into separate files. Works offline in your browser.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  .pg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.7rem;margin-top:1rem}
+  .pg{position:relative;border:2px solid var(--line);border-radius:10px;background:#fff;padding:.35rem;cursor:grab;transition:.15s}
+  .pg.dragging{opacity:.4}
+  .pg.over{border-color:var(--brand);box-shadow:0 0 0 3px rgba(139,92,246,.2)}
+  .pg .thumb{width:100%;aspect-ratio:1/1.35;display:grid;place-items:center;overflow:hidden;background:#f8f8fc;border-radius:6px}
+  .pg .thumb canvas{max-height:100%;max-width:100%;box-shadow:none}
+  .pg .meta{display:flex;justify-content:space-between;align-items:center;font-size:.7rem;padding:.25rem .2rem 0;color:var(--muted)}
+  .pg .acts{display:flex;gap:.15rem}
+  .pg .acts button{background:#fff;border:1px solid var(--line);border-radius:6px;font-size:.68rem;padding:.12rem .3rem;cursor:pointer;color:var(--body);line-height:1.2}
+  .pg .acts button:hover{background:var(--brand-soft);color:var(--brand-dark)}
+  .pg .src{position:absolute;top:.4rem;left:.4rem;background:rgba(109,40,217,.9);color:#fff;font-size:.6rem;font-weight:800;border-radius:5px;padding:.05rem .3rem}
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="tools.html">Tools</a> › PDF Editor</div>
+    <h1>PDF Editor &amp; Merger</h1>
+    <p>Merge several PDFs, drag pages into any order, rotate a crooked scan, delete a wrong page, then save one clean file. Nothing is uploaded — the work happens on your device.</p>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="tool-shell">
+    <div>
+      <div class="panel">
+        <div class="panel-title">
+          <h2>1 · Add your PDF files</h2>
+          <span class="status" id="status">Ready</span>
+        </div>
+        <div class="drop" id="drop">
+          <div class="ico">⇪</div>
+          <strong>Drop PDF files here or click to browse</strong>
+          <span class="small">Multiple files supported · max ~200 MB each · processed locally</span>
+          <input type="file" id="fileInput" accept="application/pdf" multiple class="hidden">
+        </div>
+        <div class="progress"><i id="bar"></i></div>
+
+        <div class="panel-title" style="margin-top:1.2rem">
+          <h3>2 · Arrange pages <span class="small" style="font-weight:500;color:var(--muted)">(drag to reorder)</span></h3>
+          <div class="btn-row">
+            <button class="btn btn-sm btn-ghost" id="rotateAll">↻ Rotate all</button>
+            <button class="btn btn-sm btn-ghost" id="clearAll">✕ Clear</button>
+          </div>
+        </div>
+        <div id="pgGrid" class="pg-grid"></div>
+        <p class="small" id="emptyHint" style="color:var(--muted)">No pages yet — add a PDF above to see page thumbnails.</p>
+      </div>
+
+      <div class="panel">
+        <h3>3 · Save</h3>
+        <div class="btn-row">
+          <button class="btn" id="saveOne" disabled>⬇ Download merged PDF</button>
+          <button class="btn btn-outline" id="saveSplit" disabled>⇩ Split into separate PDFs (ZIP)</button>
+          <button class="btn btn-ghost" id="reset" disabled>↺ Reset</button>
+        </div>
+        <p class="status" id="saveStatus" style="margin:.7rem 0 0"></p>
+      </div>
+    </div>
+
+    <aside>
+      <div class="side-card">
+        <h3>PDF tools nearby</h3>
+        <ul class="side-links">
+          <li><span class="dot"></span><a href="pdf-compress.html">PDF Compressor</a></li>
+          <li><span class="dot"></span><a href="pdf-to-image.html">PDF → Image / Text</a></li>
+          <li><span class="dot"></span><a href="auto-crop.html">Auto crop to A4</a></li>
+          <li><span class="dot"></span><a href="invoice.html">Invoice generator</a></li>
+        </ul>
+      </div>
+      <div class="side-card" style="margin-top:1rem">
+        <h3>Good to know</h3>
+        <p class="small" style="color:var(--muted);margin:0">
+          Rotating a page here changes how it prints, not the quality. Text stays selectable after saving, because pages are copied — never rasterised.
+        </p>
+      </div>
+      <div class="ad-slot" style="margin-top:1rem">Advertisement</div>
+    </aside>
+  </div>
+
+  <section>
+    <div class="sec-head left"><h2 style="font-size:1.3rem">How it works</h2></div>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><div><h4>Add files</h4><p>Select one or many PDFs. Each file's pages are read locally with pdf-lib.</p></div></div>
+      <div class="step"><span class="n">2</span><div><h4>Reorder, rotate, delete</h4><p>Drag thumbnails like photos in a gallery. Use the small buttons for per-page rotate or remove.</p></div></div>
+      <div class="step"><span class="n">3</span><div><h4>Export</h4><p>Download everything as one file, or split into individual PDFs bundled in a ZIP.</p></div></div>
+    </div>
+    <h2 style="font-size:1.3rem;margin-top:2rem">FAQ</h2>
+    <details class="faq"><summary>Is there a page or file limit?</summary><p>No hard limit. Very large scans (200+ pages) depend on your device RAM, since the browser does the work.</p></details>
+    <details class="faq"><summary>Are my documents uploaded anywhere?</summary><p>No. There is no upload endpoint — files never leave your browser tab, even if you go offline after the page loads.</p></details>
+    <details class="faq"><summary>Can I edit the text inside a PDF?</summary><p>This editor works on pages: merge, order, rotate, delete, split. To type new text on a page, use the <a href="letterhead.html">Letterhead</a> or <a href="invoice.html">Invoice</a> maker and combine it here.</p></details>
+  </section>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script src="assets/vendor/pdf-lib.min.js"></script>
+<script src="assets/vendor/pdf.min.js"></script>
+<script src="assets/vendor/jszip.min.js"></script>
+<script src="assets/js/tools/pdf-editor.js"></script>
+</body>
+</html>

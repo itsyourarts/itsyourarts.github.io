@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Compressor — Compress JPG PNG to KB Free | ShadowxCSC</title>
+<meta name="description" content="Compress images to a target KB size online free. Batch compress JPG, PNG and WEBP photos for exam forms, job portals and email — no upload, no watermark.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  .cfg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.9rem}
+  .thumb-row{display:flex;gap:.7rem;align-items:center;padding:.5rem;border:1px solid var(--line);border-radius:10px;background:#fcfcff;margin-bottom:.5rem}
+  .thumb-row img{width:54px;height:54px;object-fit:cover;border-radius:8px;background:#eee;flex:none}
+  .thumb-row .info{flex:1;min-width:0}
+  .thumb-row .info b{display:block;font-size:.85rem;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .thumb-row .info span{font-size:.76rem;color:var(--muted)}
+  .pill-ok{background:#dcfce7;color:#15803d;border-radius:6px;padding:.05rem .4rem;font-size:.72rem;font-weight:800}
+  .pill-bad{background:#fee2e2;color:#b91c1c;border-radius:6px;padding:.05rem .4rem;font-size:.72rem;font-weight:800}
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="tools.html">Tools</a> › Image Compressor</div>
+    <h1>Image Compressor (MB → KB)</h1>
+    <p>Set the KB limit a form demands and the compressor finds the best quality that still fits. Batch mode handles many photos at once, and it all runs on your device.</p>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="tool-shell">
+    <div>
+      <div class="panel">
+        <div class="panel-title"><h2>1 · Add images</h2><span class="status" id="status">Ready</span></div>
+        <div class="drop" id="drop">
+          <div class="ico">⇲</div>
+          <strong>Drop one or many images, or click to browse</strong>
+          <span class="small">JPG · PNG · WEBP · BMP</span>
+          <input type="file" id="fileInput" accept="image/*" multiple class="hidden">
+        </div>
+        <ul class="filelist" id="fileList"></ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><h3>2 · Compression</h3></div>
+        <div class="cfg-grid">
+          <div class="field">
+            <label for="mode">Mode</label>
+            <select id="mode">
+              <option value="target" selected>Target file size (KB)</option>
+              <option value="quality">Quality slider</option>
+              <option value="dims">Resize by dimensions</option>
+            </select>
+          </div>
+          <div class="field" id="targetField">
+            <label for="targetKb">Target size (KB)</label>
+            <input type="number" id="targetKb" value="100" min="5" step="5">
+          </div>
+          <div class="field hidden" id="qualityField">
+            <label for="quality">Quality <span id="qVal" class="mono">0.7</span></label>
+            <input type="range" id="quality" min="0.1" max="0.95" step="0.05" value="0.7">
+          </div>
+          <div class="field hidden" id="dimsField">
+            <label for="maxDim">Longest side (px)</label>
+            <input type="number" id="maxDim" value="1600" min="120" step="20">
+          </div>
+          <div class="field">
+            <label for="outFormat">Output format</label>
+            <select id="outFormat"><option value="image/jpeg">JPG (best compression)</option><option value="image/webp">WEBP (smallest)</option><option value="image/png">PNG (lossless)</option></select>
+          </div>
+        </div>
+        <div class="progress"><i id="bar"></i></div>
+        <div class="btn-row" style="margin-top:.8rem">
+          <button class="btn" id="run" disabled>⚙ Compress</button>
+          <button class="btn btn-outline" id="dlAll" disabled>⇩ Download all (ZIP)</button>
+          <button class="btn btn-ghost" id="reset">↺ Reset</button>
+        </div>
+        <p class="status" id="result" style="margin-top:.7rem"></p>
+      </div>
+
+      <div class="panel hidden" id="outPanel">
+        <div class="panel-title"><h3>Results</h3><span class="small" id="sumInfo"></span></div>
+        <div id="outList"></div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="side-card">
+        <h3>Common upload limits</h3>
+        <table class="tbl">
+          <tr><th>Form</th><th>Photo</th><th>Sign</th></tr>
+          <tr><td>SSC / RRB</td><td>20–50 KB</td><td>10–20 KB</td></tr>
+          <tr><td>UPSC</td><td>20–300 KB</td><td>20–300 KB</td></tr>
+          <tr><td>Bank PO</td><td>20–50 KB</td><td>10–20 KB</td></tr>
+          <tr><td>State PSC</td><td>30–100 KB</td><td>20–50 KB</td></tr>
+        </table>
+      </div>
+      <div class="side-card" style="margin-top:1rem">
+        <h3>Related</h3>
+        <ul class="side-links">
+          <li><span class="dot"></span><a href="image-convert.html">Image converter</a></li>
+          <li><span class="dot"></span><a href="passport.html">Passport photo sheet</a></li>
+          <li><span class="dot"></span><a href="pdf-compress.html">PDF compressor</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script src="assets/vendor/jszip.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  var files = [], results = [];
+  var el = {
+    drop:document.getElementById('drop'), input:document.getElementById('fileInput'), list:document.getElementById('fileList'),
+    status:document.getElementById('status'), result:document.getElementById('result'), bar:document.getElementById('bar'),
+    mode:document.getElementById('mode'), targetKb:document.getElementById('targetKb'), quality:document.getElementById('quality'),
+    maxDim:document.getElementById('maxDim'), outFormat:document.getElementById('outFormat'), run:document.getElementById('run'),
+    dlAll:document.getElementById('dlAll'), reset:document.getElementById('reset'), outPanel:document.getElementById('outPanel'),
+    outList:document.getElementById('outList'), sumInfo:document.getElementById('sumInfo'), qVal:document.getElementById('qVal'),
+    targetField:document.getElementById('targetField'), qualityField:document.getElementById('qualityField'), dimsField:document.getElementById('dimsField')
+  };
+
+  el.drop.addEventListener('click', function(){ el.input.click(); });
+  ['dragenter','dragover'].forEach(function(e){ el.drop.addEventListener(e,function(ev){ev.preventDefault();el.drop.classList.add('drag');}); });
+  ['dragleave','drop'].forEach(function(e){ el.drop.addEventListener(e,function(ev){ev.preventDefault();el.drop.classList.remove('drag');}); });
+  el.drop.addEventListener('drop', function(e){ add(e.dataTransfer.files); });
+  el.input.addEventListener('change', function(){ add(el.input.files); el.input.value=''; });
+
+  function add(list){
+    Array.prototype.forEach.call(list, function(f){
+      if(!/^image\//.test(f.type)) return;
+      files.push(f);
+    });
+    renderList();
+  }
+  function renderList(){
+    el.list.innerHTML = files.map(function(f,i){
+      return '<li><span>🖼</span><span class="name">'+SX.esc(f.name)+'</span><span class="size">'+SX.fmtBytes(f.size)+'</span>'+
+             '<button class="x" data-i="'+i+'">✕</button></li>';
+    }).join('');
+    el.run.disabled = !files.length;
+    el.status.textContent = files.length ? files.length+' image(s) selected' : 'Ready';
+    el.status.className = 'status' + (files.length?' ok':'');
+  }
+  el.list.addEventListener('click', function(e){
+    var b = e.target.closest('.x'); if(!b) return;
+    files.splice(+b.dataset.i,1); renderList();
+  });
+
+  el.mode.addEventListener('change', function(){
+    var m = el.mode.value;
+    el.targetField.classList.toggle('hidden', m!=='target');
+    el.qualityField.classList.toggle('hidden', m!=='quality');
+    el.dimsField.classList.toggle('hidden', m!=='dims');
+  });
+  el.quality.addEventListener('input', function(){ el.qVal.textContent = el.quality.value; });
+  el.reset.addEventListener('click', function(){
+    files=[]; results=[]; renderList(); el.outPanel.classList.add('hidden');
+    el.outList.innerHTML=''; el.result.textContent=''; el.bar.style.width='0'; el.dlAll.disabled=true;
+  });
+
+  function loadImg(f){ return SX.readFile(f,'dataURL').then(SX.loadImage); }
+
+  function toCanvas(img, maxDim){
+    var w = img.naturalWidth, h = img.naturalHeight;
+    if(maxDim && Math.max(w,h) > maxDim){
+      var r = maxDim/Math.max(w,h); w = Math.round(w*r); h = Math.round(h*r);
+    }
+    var c = document.createElement('canvas'); c.width=w; c.height=h;
+    var ctx = c.getContext('2d');
+    ctx.imageSmoothingQuality='high';
+    if(el.outFormat.value==='image/jpeg'){ ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h); }
+    ctx.drawImage(img,0,0,w,h);
+    return c;
+  }
+  function encode(canvas, type, q){
+    return new Promise(function(res){
+      if(canvas.toBlob) canvas.toBlob(function(b){ res(b); }, type, q);
+      else { var d = canvas.toDataURL(type,q); res(dataUrlToBlob(d)); }
+    });
+  }
+  function dataUrlToBlob(d){
+    var parts = d.split(','), bin = atob(parts[1]), arr = new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+    return new Blob([arr], {type: parts[0].match(/:(.*?);/)[1]});
+  }
+
+  async function compressOne(f, idx){
+    var img = await loadImg(f);
+    var type = el.outFormat.value;
+    var maxDim = el.mode.value==='dims' ? (+el.maxDim.value||1600) : null;
+    var canvas = toCanvas(img, maxDim);
+    var blob;
+
+    if(el.mode.value==='target'){
+      var target = Math.max(5,(+el.targetKb.value||100))*1024;
+      var lo=0.2, hi=0.95, best=null;
+      for(var i=0;i<7;i++){
+        var mid=(lo+hi)/2;
+        blob = await encode(canvas, type, mid);
+        if(blob.size <= target){ best = blob; lo = mid; } else { hi = mid; }
+        if(Math.abs(blob.size-target) < target*0.05) { best = blob; break; }
+      }
+      if(!best){
+        /* shrink dimensions as a fallback */
+        var scale = 0.85;
+        for(var k=0;k<6 && !best;k++){
+          var small = toCanvas(img, Math.round(img.naturalWidth*scale));
+          var b2 = await encode(small, type, 0.6);
+          if(b2.size <= target) best = b2;
+          scale *= 0.8;
+        }
+        best = best || await encode(canvas, type, 0.3);
+      }
+      blob = best;
+    } else if(el.mode.value==='quality'){
+      blob = await encode(canvas, type, parseFloat(el.quality.value));
+    } else {
+      blob = await encode(canvas, type, 0.85);
+    }
+
+    var ext = type==='image/png'?'png':type==='image/webp'?'webp':'jpg';
+    var name = f.name.replace(/\.[^.]+$/,'') + '-compressed.' + ext;
+    return { name:name, blob:blob, orig:f.size, url:URL.createObjectURL(blob), w:canvas.width, h:canvas.height };
+  }
+
+  el.run.addEventListener('click', async function(){
+    if(!files.length) return;
+    el.run.disabled=true; el.dlAll.disabled=true; results=[]; el.outList.innerHTML='';
+    el.result.className='status';
+    var t0 = performance.now();
+    try{
+      for(var i=0;i<files.length;i++){
+        el.result.textContent = 'Compressing '+(i+1)+' / '+files.length+' — '+files[i].name;
+        el.bar.style.width = Math.round(i/files.length*100)+'%';
+        var r = await compressOne(files[i], i);
+        results.push(r);
+        var ok = r.blob.size <= r.orig;
+        el.outList.insertAdjacentHTML('beforeend',
+          '<div class="thumb-row"><img src="'+r.url+'" alt=""><div class="info"><b>'+SX.esc(r.name)+'</b>'+
+          '<span>'+SX.fmtBytes(r.orig)+' → '+SX.fmtBytes(r.blob.size)+' · '+r.w+'×'+r.h+'</span> '+
+          '<span class="'+(ok?'pill-ok':'pill-bad')+'">'+(ok?('−'+Math.round((1-r.blob.size/r.orig)*100)+'%'):'bigger')+'</span></div>'+
+          '<button class="btn btn-sm btn-outline" data-dl="'+(results.length-1)+'">⬇</button></div>');
+        await new Promise(function(res){ setTimeout(res,0); });
+      }
+      el.totals = results.reduce(function(a,b){ return a+b.blob.size; },0);
+      el.origTotal = results.reduce(function(a,b){ return a+b.orig; },0);
+      el.bar.style.width='100%';
+      el.outPanel.classList.remove('hidden');
+      el.sumInfo.textContent = results.length+' file(s) · '+SX.fmtBytes(el.origTotal)+' → '+SX.fmtBytes(el.totals);
+      el.result.className='status ok';
+      el.result.textContent = 'Done in '+((performance.now()-t0)/1000).toFixed(1)+'s. Total saved: '+Math.round((1-el.totals/el.origTotal)*100)+'%.';
+      el.dlAll.disabled=false;
+      SX.toast('Compression finished','ok');
+    }catch(e){
+      console.error(e);
+      el.result.className='status err';
+      el.result.textContent='Failed: '+e.message;
+    }
+    el.run.disabled=false;
+  });
+
+  el.outList.addEventListener('click', function(e){
+    var b = e.target.closest('[data-dl]'); if(!b) return;
+    var r = results[+b.dataset.dl];
+    SX.download(r.blob, r.name);
+  });
+
+  el.dlAll.addEventListener('click', async function(){
+    if(!results.length) return;
+    var zip = new JSZip();
+    results.forEach(function(r){ zip.file(r.name, r.blob); });
+    var blob = await zip.generateAsync({type:'blob'});
+    SX.download(blob, 'shadowxcsc-compressed-images.zip');
+  });
+})();
+</script>
+</body>
+</html>

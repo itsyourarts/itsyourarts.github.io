@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Code Generator — Custom QR & Barcode Free | ShadowxCSC</title>
+<meta name="description" content="Create QR codes for links, UPI, WhatsApp, WiFi, text and vCards. Choose colours, size and error correction, then download PNG or SVG. Also makes Code-128 barcodes.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  .qr-stage{display:grid;place-items:center;padding:1.2rem;border:1px solid var(--line);border-radius:12px;background:#fafaff}
+  #qrBox{background:#fff;padding:10px;border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.1)}
+  #qrBox img,#qrBox canvas{display:block;max-width:260px;height:auto}
+  #bcBox svg{max-width:100%}
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="tools.html">Tools</a> › QR Generator</div>
+    <h1>QR Code &amp; Barcode Generator</h1>
+    <p>Build a QR code for a link, UPI payment, WhatsApp chat, WiFi network or plain text — with your own colours, then download as PNG or SVG.</p>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="tool-shell">
+    <div>
+      <div class="panel">
+        <div class="panel-title"><h2>Content</h2><span class="status" id="status">Ready</span></div>
+        <div class="tabs" id="typeTabs">
+          <button data-type="url" class="active">Link</button>
+          <button data-type="text">Text</button>
+          <button data-type="upi">UPI payment</button>
+          <button data-type="whatsapp">WhatsApp</button>
+          <button data-type="wifi">WiFi</button>
+          <button data-type="vcard">Contact (vCard)</button>
+          <button data-type="sms">SMS</button>
+          <button data-type="email">Email</button>
+        </div>
+
+        <div id="formUrl" class="qr-form">
+          <div class="field"><label>Website / link</label><input type="text" id="f_url" placeholder="https://shadowxcsc.in"></div>
+        </div>
+
+        <div id="formText" class="qr-form hidden">
+          <div class="field"><label>Any text</label><textarea id="f_text" placeholder="Type anything…"></textarea></div>
+        </div>
+
+        <div id="formUpi" class="qr-form hidden">
+          <div class="row"><div class="field"><label>UPI ID (VPA)</label><input type="text" id="f_vpa" placeholder="name@okaxis"></div>
+          <div class="field"><label>Payee name</label><input type="text" id="f_pname" placeholder="Shadowx Store"></div></div>
+          <div class="row"><div class="field"><label>Amount (₹, optional)</label><input type="number" id="f_amount" placeholder="0"></div>
+          <div class="field"><label>Note (optional)</label><input type="text" id="f_note" placeholder="Order 123"></div></div>
+        </div>
+
+        <div id="formWhatsapp" class="qr-form hidden">
+          <div class="row"><div class="field"><label>Phone with country code</label><input type="tel" id="f_wa" placeholder="919876543210"></div>
+          <div class="field"><label>Prefilled message</label><input type="text" id="f_wamsg" placeholder="Hi, I need help with…"></div></div>
+        </div>
+
+        <div id="formWifi" class="qr-form hidden">
+          <div class="row"><div class="field"><label>Network name (SSID)</label><input type="text" id="f_ssid" placeholder="MyWiFi"></div>
+          <div class="field"><label>Password</label><input type="text" id="f_pass" placeholder="password"></div></div>
+          <div class="field"><label>Security</label><select id="f_sec"><option>WPA</option><option>WEP</option><option value="nopass">Open</option></select></div>
+          <p class="small" style="color:var(--muted)">Scanning this joins the network instantly. Careful who you share it with.</p>
+        </div>
+
+        <div id="formVcard" class="qr-form hidden">
+          <div class="row"><div class="field"><label>Full name</label><input type="text" id="f_name"></div>
+          <div class="field"><label>Mobile</label><input type="tel" id="f_phone"></div></div>
+          <div class="row"><div class="field"><label>Email</label><input type="email" id="f_mail"></div>
+          <div class="field"><label>Organisation</label><input type="text" id="f_org"></div></div>
+          <div class="field"><label>Address</label><input type="text" id="f_addr"></div>
+        </div>
+
+        <div id="formSms" class="qr-form hidden">
+          <div class="row"><div class="field"><label>Phone</label><input type="tel" id="f_smsph"></div>
+          <div class="field"><label>Message</label><input type="text" id="f_smsmsg"></div></div>
+        </div>
+
+        <div id="formEmail" class="qr-form hidden">
+          <div class="row"><div class="field"><label>Email</label><input type="email" id="f_tomail"></div>
+          <div class="field"><label>Subject</label><input type="text" id="f_subject"></div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><h3>Style</h3></div>
+        <div class="row-3">
+          <div class="field"><label>Size (px)</label><input type="number" id="qsize" value="600" min="120" max="2000" step="20"></div>
+          <div class="field"><label>Dark colour</label><input type="color" id="qfg" value="#111827"></div>
+          <div class="field"><label>Light colour</label><input type="color" id="qbg" value="#ffffff"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Error correction</label>
+            <select id="qec"><option value="L">L — 7%</option><option value="M" selected>M — 15%</option><option value="Q">Q — 25%</option><option value="H">H — 30% (logo safe)</option></select>
+          </div>
+          <div class="field"><label>Quiet zone (modules)</label><input type="number" id="qmargin" value="4" min="0" max="12"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="genQr">⟳ Generate QR</button>
+          <button class="btn btn-outline" id="dlPng" disabled>⬇ PNG</button>
+          <button class="btn btn-outline" id="dlSvg" disabled>⬇ SVG</button>
+        </div>
+        <p class="status" id="qResult" style="margin-top:.7rem"></p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><h3>Barcode (Code 128)</h3></div>
+        <div class="row">
+          <div class="field"><label>Data</label><input type="text" id="bcData" value="SHADOWXCSC-2026"></div>
+          <div class="field"><label>Format</label><select id="bcFormat"><option>CODE128</option><option>CODE39</option><option>EAN13</option><option>UPC</option><option>ITF14</option></select></div>
+        </div>
+        <div class="qr-stage"><div id="bcBox"></div></div>
+        <div class="btn-row" style="margin-top:.8rem"><button class="btn btn-sm btn-outline" id="dlBc">⬇ Barcode PNG</button></div>
+        <p class="status" id="bcResult"></p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><h3>Live preview</h3></div>
+        <div class="qr-stage"><div id="qrBox"><span class="small" style="color:#9a94b8">Your QR will appear here</span></div></div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="side-card">
+        <h3>Tips</h3>
+        <ul class="small" style="color:var(--muted);padding-left:1.1rem;margin:0">
+          <li style="margin-bottom:.4rem">Keep dark-on-light contrast; inverted codes often fail.</li>
+          <li style="margin-bottom:.4rem">For print, export SVG or use 1000 px+.</li>
+          <li style="margin-bottom:.4rem">Use correction level <b>H</b> if you place a logo in the centre.</li>
+          <li>Shorten long URLs before generating — fewer modules scan faster.</li>
+        </ul>
+      </div>
+      <div class="side-card" style="margin-top:1rem">
+        <h3>Related</h3>
+        <ul class="side-links">
+          <li><span class="dot"></span><a href="idcard.html">ID card maker</a></li>
+          <li><span class="dot"></span><a href="invoice.html">Invoice generator</a></li>
+          <li><span class="dot"></span><a href="invites.html">Animated invites</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script src="assets/vendor/qrcode.min.js"></script>
+<script src="assets/vendor/jsbarcode.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  var type='url', qr=null, qrText='';
+  var el={tabs:document.getElementById('typeTabs'),box:document.getElementById('qrBox'),status:document.getElementById('status'),
+    qResult:document.getElementById('qResult'),bcBox:document.getElementById('bcBox'),bcResult:document.getElementById('bcResult')};
+
+  var forms=['formUrl','formText','formUpi','formWhatsapp','formWifi','formVcard','formSms','formEmail'];
+  el.tabs.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-type]'); if(!b)return;
+    el.tabs.querySelectorAll('button').forEach(function(x){x.classList.remove('active');});
+    b.classList.add('active'); type=b.dataset.type;
+    forms.forEach(function(id){document.getElementById(id).classList.add('hidden');});
+    var map={url:'formUrl',text:'formText',upi:'formUpi',whatsapp:'formWhatsapp',wifi:'formWifi',vcard:'formVcard',sms:'formSms',email:'formEmail'};
+    document.getElementById(map[type]).classList.remove('hidden');
+  });
+
+  function val(id){ var n=document.getElementById(id); return n?n.value.trim():''; }
+  function buildText(){
+    switch(type){
+      case 'url': return val('f_url')||'https://shadowxcsc.in';
+      case 'text': return val('f_text')||'ShadowxCSC';
+      case 'upi':
+        var s='upi://pay?pa='+encodeURIComponent(val('f_vpa'));
+        if(val('f_pname')) s+='&pn='+encodeURIComponent(val('f_pname'));
+        if(val('f_amount')) s+='&am='+encodeURIComponent(val('f_amount'));
+        if(val('f_note')) s+='&tn='+encodeURIComponent(val('f_note'));
+        return s+'&cu=INR';
+      case 'whatsapp':
+        return 'https://wa.me/'+val('f_wa').replace(/[^0-9]/g,'')+(val('f_wamsg')?'?text='+encodeURIComponent(val('f_wamsg')):'');
+      case 'wifi':
+        return 'WIFI:T:'+val('f_sec')+';S:'+val('f_ssid')+';P:'+val('f_pass')+';'+(val('f_sec')==='nopass'?'H:false;':'')+';';
+      case 'vcard':
+        return ['BEGIN:VCARD','VERSION:3.0','FN:'+val('f_name'),'TEL:'+val('f_phone'),'EMAIL:'+val('f_mail'),
+                'ORG:'+val('f_org'),'ADR:;;'+val('f_addr'),'END:VCARD'].join('\n');
+      case 'sms': return 'SMSTO:'+val('f_smsph')+':'+val('f_smsmsg');
+      case 'email': return 'mailto:'+val('f_tomail')+(val('f_subject')?'?subject='+encodeURIComponent(val('f_subject')):'');
+    }
+    return '';
+  }
+
+  function renderQr(){
+    qrText = buildText();
+    var size=Math.max(120,Math.min(2000,parseInt(document.getElementById('qsize').value,10)||600));
+    var ec=document.getElementById('qec').value;
+    var margin=Math.max(0,Math.min(12,parseInt(document.getElementById('qmargin').value,10)||0));
+    var fg=document.getElementById('qfg').value, bg=document.getElementById('qbg').value;
+    try{
+      qr=qrcode(0,ec);
+      qr.addData(qrText);
+      qr.make();
+      el.box.innerHTML = qr.createImgTag(Math.max(2,Math.floor(size/(qr.getModuleCount()+margin*2))), margin);
+      var img=el.box.querySelector('img');
+      if(img){
+        img.style.width=size+'px'; img.style.maxWidth='100%';
+        img.style.background=bg;
+        /* recolor via canvas for exact colours */
+        var cvs=document.createElement('canvas');
+        var count=qr.getModuleCount();
+        var px=Math.floor(size/(count+margin*2));
+        cvs.width=cvs.height=px*(count+margin*2);
+        var ctx=cvs.getContext('2d');
+        ctx.fillStyle=bg; ctx.fillRect(0,0,cvs.width,cvs.height);
+        ctx.fillStyle=fg;
+        for(var r=0;r<count;r++)for(var c=0;c<count;c++) if(qr.isDark(r,c)) ctx.fillRect((c+margin)*px,(r+margin)*px,px,px);
+        cvs.style.width='100%'; cvs.style.height='auto'; cvs.style.maxWidth=size+'px';
+        el.box.innerHTML=''; el.box.appendChild(cvs);
+      }
+      el.qResult.className='status ok';
+      el.qResult.textContent='QR ready · '+qrText.length+' characters · '+size+' px output.';
+      document.getElementById('dlPng').disabled=document.getElementById('dlSvg').disabled=false;
+      el.status.textContent='Generated'; el.status.className='status ok';
+    }catch(err){
+      console.error(err);
+      el.qResult.className='status err';
+      el.qResult.textContent='Too much data for one QR — shorten the text.';
+    }
+  }
+
+  document.getElementById('genQr').addEventListener('click',renderQr);
+  ['qsize','qfg','qbg','qec','qmargin'].forEach(function(id){
+    document.getElementById(id).addEventListener('change',function(){ if(qr) renderQr(); });
+  });
+
+  document.getElementById('dlPng').addEventListener('click',function(){
+    var cvs=el.box.querySelector('canvas'); if(!cvs) return;
+    cvs.toBlob(function(b){ SX.download(b,'shadowxcsc-qr.png'); },'image/png');
+  });
+  document.getElementById('dlSvg').addEventListener('click',function(){
+    if(!qr) return;
+    var count=qr.getModuleCount(), m=4, px=10, size=(count+m*2)*px;
+    var fg=document.getElementById('qfg').value, bg=document.getElementById('qbg').value;
+    var path='';
+    for(var r=0;r<count;r++)for(var c=0;c<count;c++) if(qr.isDark(r,c)) path+='M'+(c+m)*px+' '+(r+m)*px+'h'+px+'v'+px+'h-'+px+'z';
+    var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'">'+
+      '<rect width="100%" height="100%" fill="'+bg+'"/><path d="'+path+'" fill="'+fg+'"/></svg>';
+    SX.download(new Blob([svg],{type:'image/svg+xml'}),'shadowxcsc-qr.svg');
+  });
+
+  /* ---------- barcode ---------- */
+  function renderBarcode(){
+    var data=document.getElementById('bcData').value.trim();
+    var fmt=document.getElementById('bcFormat').value;
+    el.bcBox.innerHTML='<svg id="bcSvg"></svg>';
+    try{
+      JsBarcode('#bcSvg', data||'SHADOWXCSC', {format:fmt, lineColor:'#111827', width:2, height:70, displayValue:true, margin:8, fontSize:14});
+      el.bcResult.className='status ok'; el.bcResult.textContent='Barcode generated ('+fmt+').';
+    }catch(e){
+      el.bcBox.innerHTML='';
+      el.bcResult.className='status err';
+      el.bcResult.textContent='That data is not valid for '+fmt+' — try CODE128.';
+    }
+  }
+  document.getElementById('bcData').addEventListener('input',renderBarcode);
+  document.getElementById('bcFormat').addEventListener('change',renderBarcode);
+  document.getElementById('dlBc').addEventListener('click',function(){
+    var svg=document.getElementById('bcSvg'); if(!svg) return;
+    var xml=new XMLSerializer().serializeToString(svg);
+    var img=new Image();
+    img.onload=function(){
+      var c=document.createElement('canvas');
+      c.width=svg.width.baseVal.value*2; c.height=svg.height.baseVal.value*2;
+      var ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
+      ctx.drawImage(img,0,0,c.width,c.height);
+      c.toBlob(function(b){SX.download(b,'shadowxcsc-barcode.png');},'image/png');
+    };
+    img.src='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(xml)));
+  });
+
+  renderQr();
+  renderBarcode();
+})();
+</script>
+</body>
+</html>

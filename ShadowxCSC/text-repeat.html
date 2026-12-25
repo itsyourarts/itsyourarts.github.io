@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text Repeater — Repeat Text or Emoji 1000 Times | ShadowxCSC</title>
+<meta name="description" content="Repeat any word, sentence or emoji as many times as you want, with or without a separator. Copy the result or download it as a text file.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="tools.html">Tools</a> › Text Repeater</div>
+    <h1>Text Repeater</h1>
+    <p>Repeat a name, slogan or emoji a thousand times — for banners, WhatsApp spam-free art, classroom worksheets or just for fun.</p>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="tool-shell">
+    <div>
+      <div class="panel">
+        <div class="field"><label for="txt">Your text</label>
+          <textarea id="txt" placeholder="Type something…">ShadowxCSC ❤️ </textarea>
+        </div>
+        <div class="row-3">
+          <div class="field"><label for="times">Repeat how many times</label><input type="number" id="times" value="10" min="1" max="10000"></div>
+          <div class="field"><label for="sep">Separator</label>
+            <select id="sep">
+              <option value="space" selected>Space</option>
+              <option value="none">Nothing</option>
+              <option value="newline">New line</option>
+              <option value="comma">, comma</option>
+              <option value="dash">- dash</option>
+              <option value="custom">Custom…</option>
+            </select>
+          </div>
+          <div class="field hidden" id="customSepField"><label for="customSep">Custom separator</label><input type="text" id="customSep" value=" | "></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="run">≡ Repeat</button>
+          <button class="btn btn-outline" id="copy">Copy</button>
+          <button class="btn btn-ghost" id="download">Download .txt</button>
+          <button class="btn btn-ghost" id="clear">Clear</button>
+        </div>
+        <p class="status" id="stat" style="margin-top:.7rem">Ready</p>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><h3>Output</h3><span class="small" id="countInfo"></span></div>
+        <textarea id="out" style="min-height:230px" placeholder="Repeated text appears here…"></textarea>
+      </div>
+    </div>
+    <aside>
+      <div class="side-card">
+        <h3>Quick presets</h3>
+        <div class="chips" id="presets">
+          <span class="chip" data-t="10">10×</span><span class="chip" data-t="50">50×</span>
+          <span class="chip" data-t="100">100×</span><span class="chip" data-t="500">500×</span>
+          <span class="chip" data-t="1000">1000×</span>
+        </div>
+      </div>
+      <div class="side-card" style="margin-top:1rem">
+        <h3>Related</h3>
+        <ul class="side-links">
+          <li><span class="dot"></span><a href="typing.html">Typing master</a></li>
+          <li><span class="dot"></span><a href="qr.html">QR generator</a></li>
+          <li><span class="dot"></span><a href="ai-prompts.html">AI prompts</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script>
+(function(){
+  var txt=document.getElementById('txt'), times=document.getElementById('times'), sep=document.getElementById('sep'),
+      customSep=document.getElementById('customSep'), customSepField=document.getElementById('customSepField'),
+      out=document.getElementById('out'), stat=document.getElementById('stat'), countInfo=document.getElementById('countInfo');
+
+  sep.addEventListener('change',function(){ customSepField.classList.toggle('hidden',sep.value!=='custom'); });
+
+  function sepValue(){
+    switch(sep.value){
+      case 'none': return '';
+      case 'newline': return '\n';
+      case 'comma': return ', ';
+      case 'dash': return ' - ';
+      case 'custom': return customSep.value;
+      default: return ' ';
+    }
+  }
+
+  document.getElementById('run').addEventListener('click',function(){
+    var t=txt.value, n=Math.max(1,Math.min(10000,parseInt(times.value,10)||1)), s=sepValue();
+    var arr=new Array(n).fill(t);
+    out.value=arr.join(s);
+    countInfo.textContent=out.value.length.toLocaleString('en-IN')+' characters · ~'+SX.fmtBytes(new Blob([out.value]).size);
+    stat.className='status ok'; stat.textContent='Repeated '+n+' times.';
+  });
+  document.getElementById('copy').addEventListener('click',function(){
+    out.select(); document.execCommand('copy');
+    navigator.clipboard&&navigator.clipboard.writeText(out.value).catch(function(){});
+    SX.toast('Copied','ok');
+  });
+  document.getElementById('download').addEventListener('click',function(){
+    SX.download(new Blob([out.value],{type:'text/plain'}),'repeated-text.txt');
+  });
+  document.getElementById('clear').addEventListener('click',function(){ out.value=''; countInfo.textContent=''; stat.textContent='Cleared'; });
+  document.getElementById('presets').addEventListener('click',function(e){
+    var c=e.target.closest('.chip'); if(!c)return; times.value=c.dataset.t;
+    document.getElementById('run').click();
+  });
+  document.getElementById('run').click();
+})();
+</script>
+</body>
+</html>

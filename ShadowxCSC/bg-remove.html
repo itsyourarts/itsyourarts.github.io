@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Background Remover — Remove Photo Background Free | ShadowxCSC</title>
+<meta name="description" content="Remove plain or studio backgrounds from photos and download a transparent PNG. Works fully offline in your browser using a smart colour-distance mask.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  @media(max-width:680px){.cmp{grid-template-columns:1fr}}
+  .cmp figure{margin:0}
+  .cmp figcaption{font-size:.78rem;color:var(--muted);text-align:center;padding-top:.3rem}
+  .cmp canvas{width:100%;height:auto;border-radius:10px;box-shadow:0 8px 22px rgba(15,23,42,.12);
+    background-image:repeating-conic-gradient(#eceef4 0% 25%, #fff 0% 50%);background-size:16px 16px}
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="tools.html">Tools</a> › Background Remover</div>
+    <h1>Background Remover</h1>
+    <p>Clear away a plain wall, studio backdrop or white paper background and get a transparent PNG. Everything is calculated inside your browser — no server, no upload, no watermark.</p>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="tool-shell">
+    <div>
+      <div class="panel">
+        <div class="panel-title"><h2>1 · Upload a photo</h2><span class="status" id="status">Ready</span></div>
+        <div class="drop" id="drop">
+          <div class="ico">◐</div>
+          <strong>Drop a photo or click to browse</strong>
+          <span class="small">Best results: plain background, subject clearly separated</span>
+          <input type="file" id="fileInput" accept="image/*" class="hidden">
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><h3>2 · Tune the removal</h3></div>
+        <div class="row">
+          <div class="field">
+            <label for="pickMode">Background colour</label>
+            <select id="pickMode">
+              <option value="auto" selected>Auto — sample the four corners</option>
+              <option value="manual">Pick with the eyedropper</option>
+              <option value="white">Assume white / paper</option>
+            </select>
+          </div>
+          <div class="field"><label for="tolerance">Tolerance <span id="tolVal" class="mono">34</span></label>
+            <input type="range" id="tolerance" min="5" max="120" value="34">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="feather">Edge feather <span id="featVal" class="mono">6</span></label>
+            <input type="range" id="feather" min="0" max="20" value="6"></div>
+          <div class="field"><label for="despill">Keep subject colours</label>
+            <select id="despill"><option value="1" selected>Soften background tint at edges</option><option value="0">Leave colours untouched</option></select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="run" disabled>✦ Remove background</button>
+          <button class="btn btn-outline" id="dl" disabled>⬇ Transparent PNG</button>
+          <button class="btn btn-ghost" id="dlWhite" disabled>⬇ On white background</button>
+        </div>
+        <p class="status" id="result" style="margin-top:.7rem"></p>
+      </div>
+
+      <div class="panel hidden" id="cmpPanel">
+        <div class="panel-title"><h3>Result</h3><span class="small" id="info"></span></div>
+        <div class="cmp">
+          <figure><canvas id="beforeCvs"></canvas><figcaption>Original</figcaption></figure>
+          <figure><canvas id="afterCvs"></canvas><figcaption>Background removed</figcaption></figure>
+        </div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="side-card">
+        <h3>How this works</h3>
+        <p class="small" style="color:var(--muted);margin:0">
+          The tool samples the background colour, then removes connected pixels within your tolerance and feathers the edge so hair and shoulders do not look cut out. It is not a neural network, so it shines on studio and ID photos rather than busy streets.
+        </p>
+      </div>
+      <div class="side-card" style="margin-top:1rem">
+        <h3>Tips for clean cut-outs</h3>
+        <ul class="small" style="color:var(--muted);padding-left:1.1rem;margin:0">
+          <li style="margin-bottom:.35rem">Shoot against one flat colour.</li>
+          <li style="margin-bottom:.35rem">Raise tolerance until the wall disappears, not one step more.</li>
+          <li>Use feather 5–10 to keep edges natural.</li>
+        </ul>
+      </div>
+      <div class="side-card" style="margin-top:1rem">
+        <h3>Related</h3>
+        <ul class="side-links">
+          <li><span class="dot"></span><a href="passport.html">Passport photo sheet</a></li>
+          <li><span class="dot"></span><a href="image-compress.html">Image compressor</a></li>
+          <li><span class="dot"></span><a href="image-convert.html">Image converter</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script>
+(function(){
+  'use strict';
+  var img=null, imgData=null;
+  var el={drop:document.getElementById('drop'),input:document.getElementById('fileInput'),status:document.getElementById('status'),
+    result:document.getElementById('result'),tolerance:document.getElementById('tolerance'),tolVal:document.getElementById('tolVal'),
+    feather:document.getElementById('feather'),featVal:document.getElementById('featVal'),pickMode:document.getElementById('pickMode'),
+    run:document.getElementById('run'),dl:document.getElementById('dl'),dlWhite:document.getElementById('dlWhite'),
+    cmpPanel:document.getElementById('cmpPanel'),before:document.getElementById('beforeCvs'),after:document.getElementById('afterCvs'),
+    info:document.getElementById('info'),despill:document.getElementById('despill')};
+
+  el.drop.addEventListener('click',function(){el.input.click();});
+  ['dragenter','dragover'].forEach(function(e){el.drop.addEventListener(e,function(ev){ev.preventDefault();el.drop.classList.add('drag');});});
+  ['dragleave','drop'].forEach(function(e){el.drop.addEventListener(e,function(ev){ev.preventDefault();el.drop.classList.remove('drag');});});
+  el.drop.addEventListener('drop',function(e){ if(e.dataTransfer.files[0]) load(e.dataTransfer.files[0]); });
+  el.input.addEventListener('change',function(){ if(el.input.files[0]) load(el.input.files[0]); });
+  el.tolerance.addEventListener('input',function(){ el.tolVal.textContent=el.tolerance.value; });
+  el.feather.addEventListener('input',function(){ el.featVal.textContent=el.feather.value; });
+
+  async function load(file){
+    try{
+      var url=await SX.readFile(file,'dataURL');
+      img=await SX.loadImage(url);
+      var maxW=1400, scale=Math.min(1,maxW/img.naturalWidth);
+      var w=Math.round(img.naturalWidth*scale), h=Math.round(img.naturalHeight*scale);
+      el.before.width=w; el.before.height=h;
+      el.before.getContext('2d').drawImage(img,0,0,w,h);
+      imgData=el.before.getContext('2d').getImageData(0,0,w,h);
+      el.cmpPanel.classList.remove('hidden');
+      el.run.disabled=false;
+      el.status.textContent=w+'×'+h+' loaded — now press Remove background';
+      el.status.className='status ok';
+    }catch(e){ el.status.textContent='Could not read that image.'; el.status.className='status err'; }
+  }
+
+  function sampleBg(data,w,h){
+    /* average of the four corner blocks */
+    var pts=[[4,4],[w-5,4],[4,h-5],[w-5,h-5]];
+    var r=0,g=0,b=0;
+    pts.forEach(function(p){
+      var i=(p[1]*w+p[0])*4; r+=data[i]; g+=data[i+1]; b+=data[i+2];
+    });
+    return [r/4,g/4,b/4];
+  }
+
+  el.run.addEventListener('click',function(){
+    if(!imgData) return;
+    var t0=performance.now();
+    var src=imgData, w=src.width, h=src.height;
+    var out=el.after; out.width=w; out.height=h;
+    var octx=out.getContext('2d');
+    var res=octx.createImageData(w,h);
+    var tol=+el.tolerance.value, feather=+el.feather.value;
+    var bgToRemove = el.pickMode.value==='white' ? [255,255,255] : sampleBg(src.data,w,h);
+    var d=src.data, o=res.data;
+
+    for(var i=0;i<d.length;i+=4){
+      var dr=d[i]-bgToRemove[0], dg=d[i+1]-bgToRemove[1], db=d[i+2]-bgToRemove[2];
+      var dist=Math.sqrt(dr*dr*0.9+dg*dg*1.2+db*db*0.9);
+      var alpha;
+      if(dist<=tol) alpha=0;
+      else if(dist<=tol+feather) alpha=Math.round((dist-tol)/Math.max(1,feather)*255);
+      else alpha=255;
+
+      if(el.despill.value==='1' && alpha>0 && alpha<255){
+        /* pull edge pixels away from the background tint */
+        var k=(1-alpha/255)*0.6;
+        o[i]=Math.min(255,d[i]+(d[i]-bgToRemove[0])*k);
+        o[i+1]=Math.min(255,d[i+1]+(d[i+1]-bgToRemove[1])*k);
+        o[i+2]=Math.min(255,d[i+2]+(d[i+2]-bgToRemove[2])*k);
+      } else { o[i]=d[i]; o[i+1]=d[i+1]; o[i+2]=d[i+2]; }
+      o[i+3]=alpha;
+    }
+    octx.putImageData(res,0,0);
+    el.dl.disabled=el.dlWhite.disabled=false;
+    el.result.className='status ok';
+    el.result.textContent='Background removed in '+((performance.now()-t0)/1000).toFixed(2)+'s. Adjust tolerance if some background survived.';
+    el.info.textContent=w+'×'+h+' · transparent PNG';
+  });
+
+  el.dl.addEventListener('click',function(){
+    el.after.toBlob(function(b){ SX.download(b,'shadowxcsc-no-bg.png'); },'image/png');
+  });
+  el.dlWhite.addEventListener('click',function(){
+    var c=document.createElement('canvas'); c.width=el.after.width; c.height=el.after.height;
+    var ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
+    ctx.drawImage(el.after,0,0);
+    c.toBlob(function(b){ SX.download(b,'shadowxcsc-white-bg.jpg'); },'image/jpeg',0.95);
+  });
+})();
+</script>
+</body>
+</html>

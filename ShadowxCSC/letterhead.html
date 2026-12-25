@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Letterhead Maker — Free Printable Letterhead Design | ShadowxCSC</title>
+<meta name="description" content="Design a professional letterhead online: logo, company name, colours, address footer and watermark. Download a print-ready A4 PDF for free, no watermark added.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  .lh-layout{display:grid;grid-template-columns:370px 1fr;gap:1.2rem;align-items:start}
+  @media(max-width:1050px){.lh-layout{grid-template-columns:1fr}}
+  .sheet-holder{background:#eef0f6;border-radius:14px;padding:1rem;overflow:auto}
+  .lh{background:#fff;width:100%;max-width:760px;min-height:980px;margin:0 auto;box-shadow:0 14px 40px rgba(15,23,42,.16);
+      position:relative;display:flex;flex-direction:column;font-family:'Segoe UI',Arial,sans-serif;overflow:hidden}
+  .lh .top{padding:26px 34px 16px;display:flex;align-items:center;gap:16px;border-bottom:3px solid var(--lh-accent,#6d28d9)}
+  .lh .logo{width:64px;height:64px;border-radius:12px;display:grid;place-items:center;background:var(--lh-soft,#f3f0ff);overflow:hidden;flex:none}
+  .lh .logo img{width:100%;height:100%;object-fit:contain}
+  .lh .who h1{margin:0;font-size:23px;color:var(--lh-ink,#111827);letter-spacing:-.4px}
+  .lh .who p{margin:2px 0 0;font-size:11px;color:#6b7280;letter-spacing:.6px}
+  .lh .strip{height:6px;background:linear-gradient(90deg,var(--lh-accent,#6d28d9),var(--lh-accent2,#22d3ee));margin:0 34px;border-radius:3px;opacity:.85}
+  .lh .content{flex:1;padding:22px 34px;position:relative}
+  .lh .wm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+  .lh .wm span{font-size:78px;font-weight:800;color:var(--lh-accent,#6d28d9);opacity:.06;transform:rotate(-24deg);white-space:nowrap;letter-spacing:4px}
+  .lh .body-text{position:relative;font-size:12.5px;color:#374151;line-height:1.8;white-space:pre-wrap}
+  .lh .foot{padding:14px 34px;border-top:1px solid #e5e7eb;font-size:10px;color:#6b7280;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fafafa}
+  .lh .foot b{color:#111827}
+  @media print{
+    .site-nav,.site-footer,.no-print{display:none!important}
+    .sheet-holder{background:#fff;padding:0}
+    .lh{box-shadow:none;max-width:none;min-height:auto}
+    .lh-layout{display:block}
+    @page{size:A4;margin:0}
+  }
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="tools.html">Tools</a> › Letterhead Maker</div>
+    <h1>Letterhead Maker</h1>
+    <p>Put your shop, office or firm on a clean A4 letterhead in two minutes — logo, colours, address strip, watermark and a footer that prints correctly.</p>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="lh-layout">
+    <div class="no-print">
+      <div class="panel">
+        <div class="panel-title"><h3>Brand</h3></div>
+        <div class="field"><label>Logo (PNG with transparency works best)</label><input type="file" id="logo" accept="image/*"></div>
+        <div class="row"><div class="field"><label>Business name</label><input type="text" id="l_name" value="Sharma Traders"></div>
+        <div class="field"><label>Tagline</label><input type="text" id="l_tag" value="Wholesale Kirana &amp; FMCG Supply"></div></div>
+        <div class="row"><div class="field"><label>Accent colour</label><input type="color" id="l_accent" value="#6d28d9"></div>
+        <div class="field"><label>Second colour</label><input type="color" id="l_accent2" value="#22d3ee"></div></div>
+        <div class="row"><div class="field"><label>Header initials (if no logo)</label><input type="text" id="l_initials" value="ST" maxlength="3"></div>
+        <div class="field"><label>Watermark text</label><input type="text" id="l_wm" value="SHARMA TRADERS"></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><h3>Contact strip</h3></div>
+        <div class="field"><label>Address</label><input type="text" id="l_addr" value="12/A, Aminabad Market, Lucknow – 226018"></div>
+        <div class="row"><div class="field"><label>Phone</label><input type="text" id="l_phone" value="+91 98765 43210"></div>
+        <div class="field"><label>Email</label><input type="text" id="l_email" value="hello@sharmatraders.in"></div></div>
+        <div class="row"><div class="field"><label>Website</label><input type="text" id="l_web" value="www.sharmatraders.in"></div>
+        <div class="field"><label>GSTIN</label><input type="text" id="l_gst" value="09ABCDE1234F1Z5"></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><h3>Body text (optional)</h3></div>
+        <textarea id="l_body" rows="6">Dear Sir / Madam,
+
+Thank you for your continued trust in our services. Please find our quotation enclosed with this letter.
+
+We remain available for any clarification you may require.</textarea>
+        <label class="check" style="margin:.6rem 0"><input type="checkbox" id="l_showBody" checked> Show this text on the letterhead</label>
+        <div class="btn-row">
+          <button class="btn" id="dlPdf">⬇ Download PDF</button>
+          <button class="btn btn-outline" id="printBtn">🖨 Print</button>
+          <button class="btn btn-ghost" id="dlPng">⬇ PNG</button>
+        </div>
+        <p class="status" id="status" style="margin-top:.6rem"></p>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel no-print" style="display:flex;justify-content:space-between;align-items:center">
+        <b style="color:var(--ink)">Preview</b><span class="small" style="color:var(--muted)">A4 · 100% print scale</span>
+      </div>
+      <div class="sheet-holder">
+        <div class="lh" id="lh">
+          <div class="top">
+            <div class="logo" id="o_logo">ST</div>
+            <div class="who"><h1 id="o_name">Sharma Traders</h1><p id="o_tag">Wholesale Kirana &amp; FMCG Supply</p></div>
+          </div>
+          <div class="strip"></div>
+          <div class="content">
+            <div class="wm"><span id="o_wm">SHARMA TRADERS</span></div>
+            <div class="body-text" id="o_body"></div>
+          </div>
+          <div class="foot">
+            <div><b id="o_name2">Sharma Traders</b> · <span id="o_addr"></span></div>
+            <div><span id="o_phone"></span> · <span id="o_email"></span></div>
+            <div><span id="o_web"></span> · GSTIN <span id="o_gst"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script src="assets/vendor/html2canvas.min.js"></script>
+<script src="assets/vendor/jspdf.umd.min.js"></script>
+<script src="assets/js/docpdf.js"></script>
+<script>
+(function(){
+  'use strict';
+  function v(id){ var n=document.getElementById(id); return n?n.value:''; }
+  function t(id,val){ var n=document.getElementById(id); if(n) n.textContent=val; }
+
+  function render(){
+    var accent=v('l_accent'), accent2=v('l_accent2');
+    var lh=document.getElementById('lh');
+    lh.style.setProperty('--lh-accent',accent);
+    lh.style.setProperty('--lh-accent2',accent2);
+    lh.style.setProperty('--lh-soft',hexSoft(accent));
+    t('o_name', v('l_name')||'Your Business');
+    t('o_name2', v('l_name')||'Your Business');
+    t('o_tag', v('l_tag'));
+    t('o_wm', v('l_wm'));
+    t('o_addr', v('l_addr'));
+    t('o_phone', v('l_phone'));
+    t('o_email', v('l_email'));
+    t('o_web', v('l_web'));
+    t('o_gst', v('l_gst'));
+    var body=document.getElementById('o_body');
+    body.textContent = document.getElementById('l_showBody').checked ? v('l_body') : '';
+    body.style.display = document.getElementById('l_showBody').checked ? '' : 'none';
+  }
+  function hexSoft(hex){
+    var h=hex.replace('#',''); if(h.length===3) h=h.split('').map(function(c){return c+c;}).join('');
+    var r=parseInt(h.substr(0,2),16), g=parseInt(h.substr(2,2),16), b=parseInt(h.substr(4,2),16);
+    return 'rgba('+r+','+g+','+b+',0.12)';
+  }
+  document.addEventListener('input', render);
+  document.addEventListener('change', render);
+
+  document.getElementById('logo').addEventListener('change', function(e){
+    var f=e.target.files[0]; if(!f) return;
+    var r=new FileReader();
+    r.onload=function(){
+      document.getElementById('o_logo').innerHTML='<img src="'+r.result+'" alt="Logo">';
+      document.getElementById('o_logo').style.background='transparent';
+    };
+    r.readAsDataURL(f);
+  });
+
+  document.getElementById('dlPdf').addEventListener('click', async function(){
+    var st=document.getElementById('status'); st.className='status'; st.textContent='Building PDF…';
+    try{
+      await SXDoc.toPdf(document.getElementById('lh'),'shadowxcsc-letterhead.pdf','a4');
+      st.className='status ok'; st.textContent='Letterhead PDF downloaded.';
+      SX.toast('Letterhead ready','ok');
+    }catch(e){ st.className='status err'; st.textContent='Failed: '+e.message; }
+  });
+  document.getElementById('dlPng').addEventListener('click', function(){
+    SXDoc.toPng(document.getElementById('lh'),'shadowxcsc-letterhead.png');
+  });
+  document.getElementById('printBtn').addEventListener('click',function(){ window.print(); });
+
+  render();
+})();
+</script>
+</body>
+</html>

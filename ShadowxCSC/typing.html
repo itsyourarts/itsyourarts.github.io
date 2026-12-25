@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Typing Master — Free English & Hindi Typing Test (WPM) | ShadowxCSC</title>
+<meta name="description" content="Free online typing test in English and Hindi. Measure WPM, accuracy and errors with a live keyboard guide, then see your results card. No sign-up needed.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  .stats-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem;margin-bottom:1rem}
+  @media(max-width:700px){.stats-strip{grid-template-columns:repeat(3,1fr)}}
+  .stat-box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.6rem;text-align:center;box-shadow:var(--shadow)}
+  .stat-box b{display:block;font-size:1.25rem;color:var(--ink);letter-spacing:-.02em}
+  .stat-box span{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+  .typing-wrap{position:relative}
+  .result-card{background:linear-gradient(135deg,#2b0b5e,#4c1d95);color:#fff;border-radius:14px;padding:1.2rem;margin-top:1rem;display:none}
+  .result-card.show{display:block}
+  .result-card h3{color:#fff;margin:0 0 .6rem}
+  .result-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem}
+  @media(max-width:600px){.result-grid{grid-template-columns:repeat(2,1fr)}}
+  .result-grid div{background:rgba(255,255,255,.12);border-radius:10px;padding:.6rem;text-align:center}
+  .result-grid b{display:block;font-size:1.3rem;color:#fff}
+  .result-grid span{font-size:.7rem;color:#ddd6fe;text-transform:uppercase;letter-spacing:.06em}
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="tools.html">Tools</a> › Typing Master</div>
+    <h1>Typing Master</h1>
+    <p>Practise English or Hindi typing with a live keyboard guide. Your WPM, accuracy and error count update as you type — the same numbers a government typing test reports.</p>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="tool-shell">
+    <div>
+      <div class="panel">
+        <div class="panel-title">
+          <h3>Test settings</h3>
+          <span class="status" id="status">Press Start and begin typing</span>
+        </div>
+        <div class="row-3">
+          <div class="field"><label>Language</label>
+            <select id="lang"><option value="en">English</option><option value="hi">हिन्दी (Hindi)</option></select>
+          </div>
+          <div class="field"><label>Duration</label>
+            <select id="dur"><option value="60">1 minute</option><option value="120" selected>2 minutes</option><option value="300">5 minutes</option><option value="0">Finish the passage</option></select>
+          </div>
+          <div class="field"><label>Difficulty</label>
+            <select id="diff"><option value="easy">Easy words</option><option value="normal" selected>Normal sentences</option><option value="hard">Punctuation &amp; numbers</option></select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="start">▶ Start typing test</button>
+          <button class="btn btn-outline" id="restart">↺ Restart</button>
+        </div>
+      </div>
+
+      <div class="stats-strip">
+        <div class="stat-box"><b id="sWpm">0</b><span>WPM</span></div>
+        <div class="stat-box"><b id="sAcc">100%</b><span>Accuracy</span></div>
+        <div class="stat-box"><b id="sErr">0</b><span>Errors</span></div>
+        <div class="stat-box"><b id="sTime">0s</b><span>Time</span></div>
+        <div class="stat-box"><b id="sChars">0</b><span>Characters</span></div>
+      </div>
+
+      <div class="panel">
+        <div class="typing-wrap">
+          <div class="typing-text" id="passage">Press “Start typing test” to load a passage.</div>
+          <input class="typing-input" id="hidden" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        </div>
+        <div class="kbd-row" id="kbd"></div>
+      </div>
+
+      <div class="result-card" id="resultCard">
+        <h3>Your result</h3>
+        <div class="result-grid">
+          <div><b id="rWpm">0</b><span>Gross WPM</span></div>
+          <div><b id="rNet">0</b><span>Net WPM</span></div>
+          <div><b id="rAcc">0%</b><span>Accuracy</span></div>
+          <div><b id="rErr">0</b><span>Errors</span></div>
+        </div>
+        <p style="margin:.9rem 0 0;font-size:.85rem;color:#ddd6fe" id="rMsg"></p>
+      </div>
+    </div>
+
+    <aside>
+      <div class="side-card">
+        <h3>How WPM is calculated</h3>
+        <p class="small" style="color:var(--muted);margin:0">
+          Gross WPM = (characters typed ÷ 5) ÷ minutes. Net WPM subtracts mistakes: (correct characters ÷ 5) ÷ minutes. Government tests usually report net speed, so accuracy matters more than raw speed.
+        </p>
+      </div>
+      <div class="side-card" style="margin-top:1rem">
+        <h3>Practice tips</h3>
+        <ul class="small" style="color:var(--muted);padding-left:1.1rem;margin:0">
+          <li style="margin-bottom:.35rem">Keep wrists floating, not pressing the desk.</li>
+          <li style="margin-bottom:.35rem">Never look down — trust the keyboard row guide.</li>
+          <li style="margin-bottom:.35rem">Accuracy first: 30 WPM clean beats 45 WPM messy.</li>
+          <li>Aim for 35–40 WPM for most clerk posts.</li>
+        </ul>
+      </div>
+      <div class="side-card" style="margin-top:1rem">
+        <h3>Related</h3>
+        <ul class="side-links">
+          <li><span class="dot"></span><a href="mock-test.html">Mock test</a></li>
+          <li><span class="dot"></span><a href="resume.html">Resume maker</a></li>
+          <li><span class="dot"></span><a href="text-repeat.html">Text repeater</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/tools/typing.js"></script>
+</body>
+</html>

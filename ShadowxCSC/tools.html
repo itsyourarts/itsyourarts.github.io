@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>All Tools — ShadowxCSC Free Online Toolbox</title>
+<meta name="description" content="Complete directory of ShadowxCSC free online tools: PDF editor, compressor, passport photo, resume maker, image converter, QR generator, typing test and more.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  .dir-head{background:linear-gradient(180deg,#fff,#f8f7ff);border-bottom:1px solid var(--line);padding:26px 0}
+  .dir-search{position:relative;max-width:560px;margin-top:1rem}
+  .dir-search input{padding-left:2.6rem;padding-top:.8rem;padding-bottom:.8rem;border-radius:12px}
+  .dir-search svg{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);width:17px;height:17px;fill:var(--muted)}
+  .group-block{margin-bottom:2rem}
+  .group-block h2{font-size:1.15rem;display:flex;align-items:center;gap:.5rem;margin-bottom:.9rem}
+  .group-block h2::after{content:"";flex:1;height:1px;background:var(--line)}
+  .count-pill{font-size:.72rem;background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:.1rem .5rem;font-weight:800}
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<main>
+  <div class="dir-head">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a> › All Tools</div>
+      <h1>All Tools</h1>
+      <p style="color:var(--muted);margin:0;max-width:70ch">Every ShadowxCSC tool in one place. Search by name, or filter by category. All tools run inside your browser — free, unlimited, no sign-up.</p>
+      <div class="dir-search">
+        <svg viewBox="0 0 24 24"><path d="M10 4a6 6 0 104.47 10.03l4.25 4.25 1.41-1.41-4.25-4.25A6 6 0 0010 4zm0 2a4 4 0 110 8 4 4 0 010-8z"/></svg>
+        <input type="text" id="dirSearch" placeholder="Search 26 tools…" autocomplete="off">
+      </div>
+      <div class="chips" id="catChips" style="margin-top:.9rem"></div>
+    </div>
+  </div>
+
+  <section class="container" id="dirWrap">
+    <div id="dirGroups"></div>
+    <p id="emptyState" class="center" style="display:none;color:var(--muted);padding:2rem 0">No tool matched that search. Try “pdf”, “photo”, “resume” or “qr”.</p>
+  </section>
+</main>
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script>
+(function(){
+  var wrap = document.getElementById('dirGroups');
+  var groups = {};
+  SX_TOOLS.forEach(function(t){
+    if (t.name === 'All Tools') return;
+    (groups[t.group] = groups[t.group] || []).push(t);
+  });
+  var order = ['PDF & Documents','Image & Photo','Career & Utility','Services'];
+
+  function iconGlyph(t){ return t.icon || '◆'; }
+
+  var html = '';
+  order.forEach(function(g){
+    if(!groups[g]) return;
+    html += '<div class="group-block" data-group-block>';
+    html += '<h2>'+g+' <span class="count-pill">'+groups[g].length+'</span></h2><div class="grid grid-4">';
+    groups[g].forEach(function(t){
+      var tag = t.tag ? '<span class="tag '+(t.tag.toLowerCase()==='hot'?'hot':t.tag.toLowerCase()==='new'?'new':t.tag.toLowerCase()==='ai'?'ai':'free')+'">'+t.tag+'</span>' : '';
+      html += '<a class="tool-card" href="'+t.href+'" data-name="'+t.name+'" data-keywords="'+t.group+' '+t.desc+'">'+
+              tag+'<span class="t-ico">'+iconGlyph(t)+'</span><h3>'+t.name+'</h3><p>'+t.desc+'</p><span class="go">Open →</span></a>';
+    });
+    html += '</div></div>';
+  });
+  wrap.innerHTML = html;
+
+  var input = document.getElementById('dirSearch');
+  input.addEventListener('input', function(){
+    SX && window.sxFilterTools(input, document.getElementById('dirWrap'));
+  });
+
+  var chips = document.getElementById('catChips');
+  var cats = ['All'].concat(order);
+  chips.innerHTML = cats.map(function(c,i){ return '<button class="chip'+(i===0?' active':'')+'" data-cat="'+c+'">'+c+'</button>'; }).join('');
+  chips.addEventListener('click', function(e){
+    var b = e.target.closest('.chip'); if(!b) return;
+    chips.querySelectorAll('.chip').forEach(function(x){ x.classList.remove('active'); });
+    b.classList.add('active');
+    var cat = b.dataset.cat;
+    document.querySelectorAll('[data-group-block]').forEach(function(block){
+      var title = block.querySelector('h2').textContent.replace(/\d+/g,'').trim();
+      block.style.display = (cat === 'All' || title.indexOf(cat) === 0 || title.indexOf(cat) > -1) ? '' : 'none';
+    });
+    input.value = ''; input.dispatchEvent(new Event('input'));
+  });
+})();
+</script>
+</body>
+</html>

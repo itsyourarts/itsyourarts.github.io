@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About ShadowxCSC — Free Browser Tools for Everyone</title>
+<meta name="description" content="ShadowxCSC builds free, private, browser-based tools for documents, photos, resumes and CSC portal work. Learn how the site works and why nothing is uploaded.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › About</div>
+    <h1>About ShadowxCSC</h1>
+    <p>A small, deliberately boring promise: useful tools that work, cost nothing, and never keep a copy of your files.</p>
+  </div>
+</div>
+
+<main>
+<div class="container container-narrow">
+  <section>
+    <h2>Why this site exists</h2>
+    <p>Most “free” document tools online are free in the same way a free sample is free: you upload a private document, wait behind a queue, watch an advertisement, then discover the download button needs a login or a subscription. Worse, your Aadhaar copy or salary slip now sits on somebody else's server.</p>
+    <p>ShadowxCSC was built the other way around. Every tool on this site runs <b>inside your own browser tab</b>. There is no upload endpoint, no processing queue and no file storage. When you close the tab, nothing of your document remains anywhere except on your own device.</p>
+
+    <h2>How the tools actually work</h2>
+    <p>The site is plain HTML, CSS and JavaScript. The heavy lifting is done by well-known open-source libraries that are bundled locally with the site, not fetched from a third-party server at runtime:</p>
+    <ul>
+      <li><b>PDF editing</b> — <span class="mono">pdf-lib</span> rewrites page order, rotation and structure; <span class="mono">pdf.js</span> renders page previews and extracts text.</li>
+      <li><b>PDF compression and PDF-to-image</b> — pages are rendered to canvas at a DPI you choose, then re-encoded, which is what actually reduces the file size.</li>
+      <li><b>Document makers</b> (letterhead, invoice, biodata, ID card) — your design is drawn as HTML, then converted to a print-ready PDF with <span class="mono">html2canvas</span> and <span class="mono">jsPDF</span>.</li>
+      <li><b>Resume builder</b> — the PDF is written with real text operators, so applicant tracking systems can read every word instead of seeing an image.</li>
+      <li><b>QR codes and barcodes</b> — generated with <span class="mono">qrcode-generator</span> and <span class="mono">JsBarcode</span>, exported as PNG or vector SVG.</li>
+      <li><b>Image tools</b> — canvas maths for compression targets, format conversion and background removal.</li>
+    </ul>
+
+    <h2>What we do not do</h2>
+    <ul>
+      <li>We do not ask you to create an account to download a file.</li>
+      <li>We do not put watermarks on your work.</li>
+      <li>We do not run any kind of Government service, agency or form-filling business. The portal pages only link to official websites.</li>
+      <li>We do not claim affiliation with UIDAI, NSDL, ECI, NHA, Parivahan or any department.</li>
+    </ul>
+
+    <h2>Who it is for</h2>
+    <p>Students filling exam forms with a 50 KB photo limit. Job seekers building a first resume. A CSC or cyber-café operator printing a dozen Aadhaar copies. A shop owner who needs a GST invoice tonight. A family making a marriage biodata. If a task takes ten minutes in an office and two minutes here, this site has done its job.</p>
+
+    <h2>Feedback</h2>
+    <p>If a tool breaks on your device or a print comes out at the wrong size, tell us — include your browser name and the tool you used. That is the fastest way to get it fixed. Write to us through the <a href="contact.html">contact page</a>.</p>
+
+    <div class="note" style="margin-top:1.4rem">
+      <div><b>Made in India.</b> Built for Indian form sizes, DPI rules, GST bills and local languages — and available to anyone, anywhere, for free.</div>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

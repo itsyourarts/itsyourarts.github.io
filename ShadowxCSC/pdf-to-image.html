@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF to Image & PDF to Text Converter Free | ShadowxCSC</title>
+<meta name="description" content="Convert PDF pages to JPG or PNG images, or extract all text from a PDF. Batch download as ZIP. Free, private, no upload.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  .pages-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.7rem;margin-top:1rem}
+  .pages-grid figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+  .pages-grid img{width:100%;display:block}
+  .pages-grid figcaption{font-size:.72rem;color:var(--muted);padding:.3rem .45rem;display:flex;justify-content:space-between;align-items:center}
+  .pages-grid a{font-size:.72rem;font-weight:700}
+  #textOut{font-family:ui-monospace,monospace;font-size:.82rem;min-height:160px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="tools.html">Tools</a> › PDF to Image / Text</div>
+    <h1>PDF → Image &amp; PDF → Text</h1>
+    <p>Turn every PDF page into a sharp JPG or PNG, or pull all the text out for editing. You can download one image, all of them as a ZIP, or copy the extracted text.</p>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="tool-shell">
+    <div>
+      <div class="panel">
+        <div class="panel-title"><h2>1 · Select a PDF</h2><span class="status" id="status">Ready</span></div>
+        <div class="drop" id="drop">
+          <div class="ico">⇪</div>
+          <strong>Drop a PDF or click to browse</strong>
+          <span class="small">Nothing leaves your device</span>
+          <input type="file" id="fileInput" accept="application/pdf" class="hidden">
+        </div>
+        <div class="row" style="margin-top:1rem">
+          <div class="field">
+            <label for="format">Image format</label>
+            <select id="format"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select>
+          </div>
+          <div class="field">
+            <label for="dpi">Quality / DPI</label>
+            <select id="dpi">
+              <option value="96">96 DPI — small</option>
+              <option value="150" selected>150 DPI — standard</option>
+              <option value="220">220 DPI — sharp</option>
+              <option value="300">300 DPI — print</option>
+            </select>
+          </div>
+        </div>
+        <div class="progress"><i id="bar"></i></div>
+        <div class="btn-row">
+          <button class="btn" id="convert" disabled>🖼 Convert to images</button>
+          <button class="btn btn-outline" id="zipBtn" disabled>⇩ Download all (ZIP)</button>
+          <button class="btn btn-accent" id="textBtn" disabled>✎ Extract text</button>
+        </div>
+        <p class="status" id="result" style="margin-top:.7rem"></p>
+      </div>
+
+      <div class="panel" id="imgPanel" style="display:none">
+        <div class="panel-title"><h3>Page images</h3><span class="small" id="imgCount"></span></div>
+        <div class="pages-grid" id="pagesGrid"></div>
+      </div>
+
+      <div class="panel" id="textPanel" style="display:none">
+        <div class="panel-title"><h3>Extracted text</h3>
+          <div class="btn-row"><button class="btn btn-sm btn-outline" id="copyText">Copy</button><button class="btn btn-sm btn-ghost" id="dlText">Download .txt</button></div>
+        </div>
+        <textarea id="textOut" readonly placeholder="Extracted text will appear here…"></textarea>
+        <p class="small" style="color:var(--muted);margin:.5rem 0 0">Scanned PDFs contain no text layer — for those, use the image output.</p>
+      </div>
+    </div>
+
+    <aside>
+      <div class="side-card">
+        <h3>Related</h3>
+        <ul class="side-links">
+          <li><span class="dot"></span><a href="pdf-compress.html">PDF Compressor</a></li>
+          <li><span class="dot"></span><a href="pdf-editor.html">PDF Editor</a></li>
+          <li><span class="dot"></span><a href="image-convert.html">Image Converter</a></li>
+          <li><span class="dot"></span><a href="auto-crop.html">Auto crop to A4</a></li>
+        </ul>
+      </div>
+      <div class="ad-slot" style="margin-top:1rem">Advertisement</div>
+    </aside>
+  </div>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script src="assets/vendor/pdf.min.js"></script>
+<script src="assets/vendor/jszip.min.js"></script>
+<script src="assets/js/tools/pdf-to-image.js"></script>
+</body>
+</html>

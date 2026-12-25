@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Image Prompt Library — Free Ready Prompts | ShadowxCSC</title>
+<meta name="description" content="Copy ready-to-use AI image prompts for portraits, product shots, posters, reels and festival creatives. Free prompt library with categories and one-click copy.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" content="manifest.json">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  .prompt-card{border:1px solid var(--line);border-radius:13px;padding:.9rem;background:#fff;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:.5rem}
+  .prompt-card .p-tag{font-size:.65rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);background:var(--brand-soft);border-radius:5px;padding:.1rem .4rem;align-self:flex-start}
+  .prompt-card p{margin:0;font-size:.87rem;color:var(--body);line-height:1.55}
+  .prompt-card .acts{display:flex;gap:.4rem;margin-top:auto}
+  .searchbar{position:relative;max-width:520px}
+  .searchbar input{padding-left:2.5rem}
+  .searchbar svg{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);width:16px;height:16px;fill:var(--muted)}
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="tools.html">Tools</a> › AI Prompts</div>
+    <h1>AI Image Prompt Library</h1>
+    <p>Tested prompts you can paste into any image generator. Copy one, change the subject, and you have a usable creative in seconds.</p>
+    <div class="searchbar" style="margin-top:1rem">
+      <svg viewBox="0 0 24 24"><path d="M10 4a6 6 0 104.47 10.03l4.25 4.25 1.41-1.41-4.25-4.25A6 6 0 0010 4zm0 2a4 4 0 110 8 4 4 0 010-8z"/></svg>
+      <input type="text" id="pSearch" placeholder="Search prompts — portrait, product, festival…">
+    </div>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="chips" id="catChips" style="margin-bottom:1.2rem"></div>
+  <div class="grid grid-3" id="promptGrid"></div>
+  <p id="emptyState" class="center" style="display:none;color:var(--muted);padding:2rem 0">No prompt matched that search.</p>
+
+  <section style="margin-top:2rem">
+    <h2 style="font-size:1.3rem">How to write a prompt that actually works</h2>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><div><h4>Subject first, style last</h4><p>“A middle-aged shopkeeper in a white kurta” then “, editorial photography, 50mm, soft window light”. Generators weight early words more heavily.</p></div></div>
+      <div class="step"><span class="n">2</span><div><h4>Say what the camera sees</h4><p>Lens, distance, light direction and background beat vague adjectives like “beautiful” or “high quality”.</p></div></div>
+      <div class="step"><span class="n">3</span><div><h4>One idea per prompt</h4><p>If you need text on a poster, generate the image without text and add the words in an editor afterwards — far cleaner results.</p></div></div>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script>
+(function(){
+  'use strict';
+  var PROMPTS=[
+    {cat:'Portrait', text:'Studio portrait of a young Indian woman in a mustard kurta, soft window light from the left, plain warm beige backdrop, 50mm lens, shallow depth of field, natural skin texture, no retouching, editorial photography'},
+    {cat:'Portrait', text:'Black and white close-up portrait of an elderly farmer, deep wrinkles, side lighting, dark grey background, 85mm lens, film grain, high contrast, documentary style'},
+    {cat:'Portrait', text:'Professional LinkedIn headshot of a man in a navy blazer, neutral grey seamless background, soft beauty dish light, slight smile, sharp eyes, corporate photography'},
+    {cat:'Product', text:'Product photo of a glass bottle of amla hair oil on a white marble slab, water droplets, eucalyptus leaves, soft morning light, top-down 45 degree angle, clean commercial e-commerce style'},
+    {cat:'Product', text:'Flat lay of a handmade leather wallet, brass clasp, on a dark walnut table with a fountain pen and notebook, warm rim light, cinematic shadows, catalogue photography'},
+    {cat:'Product', text:'Minimal packshot of a skincare jar floating on a pastel mint background, soft shadow underneath, studio softbox, ultra clean, no text, advertising style'},
+    {cat:'Festival', text:'Diwali greeting background: glowing diyas arranged in a spiral on a dark wooden floor, marigold petals, warm bokeh lights, shallow focus, space on the top left for text, 8k detail'},
+    {cat:'Festival', text:'Raksha Bandhan still life: rakhi with red and gold thread on a brass thali with rice grains and sweets, soft daylight, top view, richly textured, traditional Indian setting'},
+    {cat:'Social Media', text:'Instagram story background for a small business sale, geometric shapes in deep purple and amber, subtle paper texture, large empty centre area for text, modern minimal design'},
+    {cat:'Social Media', text:'YouTube thumbnail base image: a hand holding a smartphone with a glowing app icon, deep blue gradient background, strong rim light, dramatic contrast, copy space on the right'},
+    {cat:'Textures', text:'Seamless texture of hand-made khadi cotton fabric, natural off-white, visible weave, soft folds, even studio lighting, tileable pattern, high resolution'},
+    {cat:'Textures', text:'Weathered teal painted wooden door with peeling paint and rusted iron hinges, straight-on view, natural daylight, fine detail in cracks, architectural photography'},
+    {cat:'Food', text:'Overhead shot of North Indian thali on a steel plate: dal, rice, roti, sabzi, salad, pickle, on a rustic wooden table, natural window light, steam rising, appetising colours'},
+    {cat:'Food', text:'Chai glass on a rainy window sill, condensation on the pane, warm indoor light, blurred green street outside, 35mm, cosy monsoon mood'},
+    {cat:'Backgrounds', text:'Abstract background of layered translucent gradient waves, deep violet to cyan, smooth curves, soft grain, 3D render, suitable as a website hero background, no text'},
+    {cat:'Travel', text:'Morning mist over the ghats of Varanasi, wooden boats, temple silhouettes, warm sun flare, wide angle, documentary travel photography, muted colour grade'}
+  ];
+
+  var el={grid:document.getElementById('promptGrid'),chips:document.getElementById('catChips'),
+    search:document.getElementById('pSearch'),empty:document.getElementById('emptyState')};
+  var cats=['All'].concat(PROMPTS.map(function(p){return p.cat;}).filter(function(c,i,a){return a.indexOf(c)===i;}));
+  var activeCat='All';
+
+  el.chips.innerHTML=cats.map(function(c,i){ return '<button class="chip'+(i===0?' active':'')+'" data-cat="'+c+'">'+c+'</button>'; }).join('');
+
+  function paint(){
+    var q=el.search.value.trim().toLowerCase();
+    var list=PROMPTS.filter(function(p){
+      var okCat = activeCat==='All' || p.cat===activeCat;
+      return okCat && (!q || p.text.toLowerCase().indexOf(q)>-1 || p.cat.toLowerCase().indexOf(q)>-1);
+    });
+    el.grid.innerHTML=list.map(function(p,i){
+      return '<div class="prompt-card"><span class="p-tag">'+p.cat+'</span><p>'+SX.esc(p.text)+'</p>'+
+        '<div class="acts"><button class="btn btn-sm btn-outline" data-copy="'+PROMPTS.indexOf(p)+'">Copy prompt</button></div></div>';
+    }).join('');
+    el.empty.style.display=list.length?'none':'block';
+  }
+
+  el.chips.addEventListener('click',function(e){
+    var b=e.target.closest('[data-cat]'); if(!b) return;
+    activeCat=b.dataset.cat;
+    el.chips.querySelectorAll('.chip').forEach(function(c){c.classList.remove('active');});
+    b.classList.add('active'); paint();
+  });
+  el.search.addEventListener('input',paint);
+  el.grid.addEventListener('click',function(e){
+    var b=e.target.closest('[data-copy]'); if(!b) return;
+    var text=PROMPTS[+b.dataset.copy].text;
+    if(navigator.clipboard) navigator.clipboard.writeText(text).catch(function(){});
+    SX.toast('Prompt copied','ok');
+    b.textContent='Copied ✓';
+    setTimeout(function(){ b.textContent='Copy prompt'; },1600);
+  });
+
+  paint();
+})();
+</script>
+</body>
+</html>

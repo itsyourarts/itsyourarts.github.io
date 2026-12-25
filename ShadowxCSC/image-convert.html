@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Converter — PNG to JPG, WEBP, BMP Batch Free | ShadowxCSC</title>
+<meta name="description" content="Convert PNG to JPG, JPG to PNG, WEBP and BMP in batch. Resize while converting and download everything as a ZIP. Free and fully offline in your browser.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  .row-item{display:flex;gap:.7rem;align-items:center;padding:.55rem;border:1px solid var(--line);border-radius:10px;background:#fcfcff;margin-bottom:.5rem}
+  .row-item img{width:52px;height:52px;object-fit:cover;border-radius:8px;background:#eee;flex:none}
+  .row-item .nm{flex:1;min-width:0;font-size:.84rem;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row-item .sz{font-size:.75rem;color:var(--muted);white-space:nowrap}
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="tools.html">Tools</a> › Image Converter</div>
+    <h1>Image Converter</h1>
+    <p>Batch convert between JPG, PNG, WEBP and BMP. Optional resize, transparent-background handling for JPG, and a single ZIP download.</p>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="tool-shell">
+    <div>
+      <div class="panel">
+        <div class="panel-title"><h2>1 · Add images</h2><span class="status" id="status">Ready</span></div>
+        <div class="drop" id="drop">
+          <div class="ico">⇄</div>
+          <strong>Drop images here or click to browse</strong>
+          <span class="small">PNG · JPG · WEBP · BMP · GIF (first frame)</span>
+          <input type="file" id="fileInput" accept="image/*" multiple class="hidden">
+        </div>
+        <ul class="filelist" id="fileList"></ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><h3>2 · Convert to</h3></div>
+        <div class="row">
+          <div class="field">
+            <label for="to">Output format</label>
+            <select id="to">
+              <option value="image/jpeg">JPG</option>
+              <option value="image/png" selected>PNG</option>
+              <option value="image/webp">WEBP</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="quality">Quality (JPG / WEBP) <span id="qVal" class="mono">0.9</span></label>
+            <input type="range" id="quality" min="0.3" max="1" step="0.05" value="0.9">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="resize">Resize</label>
+            <select id="resize">
+              <option value="none" selected>Keep original size</option>
+              <option value="500">Longest side 500 px</option>
+              <option value="800">Longest side 800 px</option>
+              <option value="1200">Longest side 1200 px</option>
+              <option value="1920">Longest side 1920 px</option>
+              <option value="custom">Custom…</option>
+            </select>
+          </div>
+          <div class="field hidden" id="customDimField">
+            <label for="customDim">Longest side (px)</label>
+            <input type="number" id="customDim" value="1000" min="50" step="50">
+          </div>
+        </div>
+        <div class="progress"><i id="bar"></i></div>
+        <div class="btn-row">
+          <button class="btn" id="run" disabled>🔄 Convert</button>
+          <button class="btn btn-outline" id="dlAll" disabled>⇩ Download all (ZIP)</button>
+          <button class="btn btn-ghost" id="reset">↺ Reset</button>
+        </div>
+        <p class="status" id="result" style="margin-top:.7rem"></p>
+      </div>
+
+      <div class="panel hidden" id="outPanel">
+        <div class="panel-title"><h3>Converted files</h3><span class="small" id="sumInfo"></span></div>
+        <div id="outList"></div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="side-card">
+        <h3>Which format should I pick?</h3>
+        <ul class="small" style="color:var(--muted);padding-left:1.1rem;margin:0">
+          <li style="margin-bottom:.35rem"><b>JPG</b> — photos, small size, no transparency.</li>
+          <li style="margin-bottom:.35rem"><b>PNG</b> — logos, screenshots, transparency.</li>
+          <li style="margin-bottom:.35rem"><b>WEBP</b> — smallest file that most modern sites accept.</li>
+          <li><b>BMP</b> — only for old software or lab printers.</li>
+        </ul>
+      </div>
+      <div class="side-card" style="margin-top:1rem">
+        <h3>Related</h3>
+        <ul class="side-links">
+          <li><span class="dot"></span><a href="image-compress.html">Image compressor</a></li>
+          <li><span class="dot"></span><a href="bg-remove.html">Background remover</a></li>
+          <li><span class="dot"></span><a href="pdf-to-image.html">PDF to image</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script src="assets/vendor/jszip.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  var files=[], outs=[];
+  var el={drop:document.getElementById('drop'),input:document.getElementById('fileInput'),list:document.getElementById('fileList'),
+    status:document.getElementById('status'),result:document.getElementById('result'),bar:document.getElementById('bar'),
+    to:document.getElementById('to'),quality:document.getElementById('quality'),qVal:document.getElementById('qVal'),
+    resize:document.getElementById('resize'),customDimField:document.getElementById('customDimField'),customDim:document.getElementById('customDim'),
+    run:document.getElementById('run'),dlAll:document.getElementById('dlAll'),reset:document.getElementById('reset'),
+    outPanel:document.getElementById('outPanel'),outList:document.getElementById('outList'),sumInfo:document.getElementById('sumInfo')};
+
+  el.drop.addEventListener('click',function(){el.input.click();});
+  ['dragenter','dragover'].forEach(function(e){el.drop.addEventListener(e,function(ev){ev.preventDefault();el.drop.classList.add('drag');});});
+  ['dragleave','drop'].forEach(function(e){el.drop.addEventListener(e,function(ev){ev.preventDefault();el.drop.classList.remove('drag');});});
+  el.drop.addEventListener('drop',function(e){add(e.dataTransfer.files);});
+  el.input.addEventListener('change',function(){add(el.input.files);el.input.value='';});
+  el.quality.addEventListener('input',function(){el.qVal.textContent=el.quality.value;});
+  el.resize.addEventListener('change',function(){el.customDimField.classList.toggle('hidden',el.resize.value!=='custom');});
+
+  function add(l){ Array.prototype.forEach.call(l,function(f){ if(/^image\//.test(f.type)) files.push(f); }); render(); }
+  function render(){
+    el.list.innerHTML=files.map(function(f,i){
+      return '<li><span>🖼</span><span class="name">'+SX.esc(f.name)+'</span><span class="size">'+SX.fmtBytes(f.size)+'</span><button class="x" data-i="'+i+'">✕</button></li>';
+    }).join('');
+    el.run.disabled=!files.length;
+    el.status.textContent=files.length?files.length+' image(s) ready':'Ready';
+    el.status.className='status'+(files.length?' ok':'');
+  }
+  el.list.addEventListener('click',function(e){var b=e.target.closest('.x');if(!b)return;files.splice(+b.dataset.i,1);render();});
+  el.reset.addEventListener('click',function(){files=[];outs=[];render();el.outPanel.classList.add('hidden');el.outList.innerHTML='';el.result.textContent='';el.bar.style.width='0';el.dlAll.disabled=true;});
+
+  function maxDim(){
+    if(el.resize.value==='none') return null;
+    if(el.resize.value==='custom') return Math.max(50,+el.customDim.value||1000);
+    return parseInt(el.resize.value,10);
+  }
+
+  el.run.addEventListener('click', async function(){
+    if(!files.length) return;
+    el.run.disabled=true; outs=[]; el.outList.innerHTML=''; el.outPanel.classList.remove('hidden');
+    var type=el.to.value, q=parseFloat(el.quality.value), md=maxDim();
+    var ext=type==='image/png'?'png':type==='image/webp'?'webp':'jpg';
+    for(var i=0;i<files.length;i++){
+      var f=files[i];
+      el.result.textContent='Converting '+(i+1)+' / '+files.length+' — '+f.name;
+      el.bar.style.width=Math.round(i/files.length*100)+'%';
+      try{
+        var dataUrl=await SX.readFile(f,'dataURL');
+        var img=await SX.loadImage(dataUrl);
+        var w=img.naturalWidth,h=img.naturalHeight;
+        if(md && Math.max(w,h)>md){ var r=md/Math.max(w,h); w=Math.round(w*r); h=Math.round(h*r); }
+        var c=document.createElement('canvas'); c.width=w; c.height=h;
+        var ctx=c.getContext('2d'); ctx.imageSmoothingQuality='high';
+        if(type==='image/jpeg'){ ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h); }
+        ctx.drawImage(img,0,0,w,h);
+        var blob=await new Promise(function(res){ c.toBlob(function(b){res(b);},type,q); });
+        var name=f.name.replace(/\.[^.]+$/,'')+'.'+ext;
+        var url=URL.createObjectURL(blob);
+        outs.push({name:name,blob:blob,url:url,size:blob.size,w:w,h:h,orig:f.size});
+        el.outList.insertAdjacentHTML('beforeend','<div class="row-item"><img src="'+url+'" alt=""><div class="nm">'+SX.esc(name)+'<div class="sz">'+w+'×'+h+' · '+SX.fmtBytes(blob.size)+' (was '+SX.fmtBytes(f.size)+')</div></div><button class="btn btn-sm btn-outline" data-dl="'+(outs.length-1)+'">⬇</button></div>');
+      }catch(err){
+        console.error(err);
+        el.outList.insertAdjacentHTML('beforeend','<div class="row-item"><div class="nm" style="color:#b91c1c">'+SX.esc(f.name)+' — could not convert</div></div>');
+      }
+      await new Promise(function(r){setTimeout(r,0);});
+    }
+    el.bar.style.width='100%';
+    el.sumInfo.textContent=outs.length+' file(s) · '+SX.fmtBytes(outs.reduce(function(a,b){return a+b.size;},0));
+    el.result.className='status ok';
+    el.result.textContent='Converted '+outs.length+' of '+files.length+' image(s).';
+    el.dlAll.disabled=!outs.length;
+    el.run.disabled=false;
+    SX.toast('Conversion done','ok');
+  });
+
+  el.outList.addEventListener('click',function(e){var b=e.target.closest('[data-dl]');if(!b)return;var o=outs[+b.dataset.dl];SX.download(o.blob,o.name);});
+  el.dlAll.addEventListener('click',async function(){
+    if(!outs.length)return;
+    var zip=new JSZip(); outs.forEach(function(o){zip.file(o.name,o.blob);});
+    var blob=await zip.generateAsync({type:'blob'});
+    SX.download(blob,'shadowxcsc-images.zip');
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Age Calculator — Exact Age in Years, Months, Days | ShadowxCSC</title>
+<meta name="description" content="Calculate your exact age from date of birth in years, months, days, weeks and hours. See your next birthday countdown and total days lived.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  .age-hero{background:linear-gradient(135deg,#2b0b5e,#4c1d95);border-radius:16px;padding:1.6rem;color:#fff;text-align:center;box-shadow:var(--shadow-lg)}
+  .age-hero .big{font-size:clamp(1.9rem,5vw,3rem);font-weight:800;letter-spacing:-.03em;line-height:1.1}
+  .age-hero .big span{color:#c4b5fd;font-size:.45em;font-weight:600;letter-spacing:0}
+  .age-hero p{color:#ddd6fe;margin:.4rem 0 0;font-size:.92rem}
+  .age-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.7rem;margin-top:1rem}
+  .age-cards div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.7rem;text-align:center;box-shadow:var(--shadow)}
+  .age-cards b{display:block;font-size:1.15rem;color:var(--ink)}
+  .age-cards span{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="tools.html">Tools</a> › Age Calculator</div>
+    <h1>Age Calculator</h1>
+    <p>Find the exact age between two dates — in years, months and days — plus days lived, next birthday countdown and the day of the week you were born.</p>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="tool-shell">
+    <div>
+      <div class="panel">
+        <div class="panel-title"><h3>Enter dates</h3><span class="status" id="status"></span></div>
+        <div class="row">
+          <div class="field"><label for="dob">Date of birth</label><input type="date" id="dob"></div>
+          <div class="field"><label for="asOn">Calculate age on</label><input type="date" id="asOn"></div>
+        </div>
+        <div class="btn-row"><button class="btn" id="calc">⏳ Calculate age</button><button class="btn btn-ghost" id="today">Use today</button></div>
+      </div>
+
+      <div class="panel">
+        <div class="age-hero">
+          <div class="big" id="bigAge">—</div>
+          <p id="subline">Enter your date of birth above.</p>
+        </div>
+        <div class="age-cards">
+          <div><b id="y">—</b><span>Years</span></div>
+          <div><b id="m">—</b><span>Months</span></div>
+          <div><b id="d">—</b><span>Days</span></div>
+          <div><b id="weeks">—</b><span>Weeks</span></div>
+          <div><b id="days">—</b><span>Total days</span></div>
+          <div><b id="hours">—</b><span>Total hours</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><h3>Fun facts</h3></div>
+        <table class="tbl">
+          <tr><td>Born on</td><td id="dow">—</td></tr>
+          <tr><td>Next birthday</td><td id="nextBd">—</td></tr>
+          <tr><td>Days until next birthday</td><td id="untilBd">—</td></tr>
+          <tr><td>Zodiac sign</td><td id="zodiac">—</td></tr>
+          <tr><td>Heartbeats (approx.)</td><td id="beats">—</td></tr>
+          <tr><td>Sleep hours (approx., 8h/day)</td><td id="sleep">—</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <aside>
+      <div class="side-card">
+        <h3>Where age matters</h3>
+        <ul class="small" style="color:var(--muted);padding-left:1.1rem;margin:0">
+          <li style="margin-bottom:.35rem">Government exam age limits are counted on a cut-off date, not today.</li>
+          <li style="margin-bottom:.35rem">Some forms want completed years only — ignore months.</li>
+          <li>School admission often needs age as on 31 March.</li>
+        </ul>
+      </div>
+      <div class="side-card" style="margin-top:1rem">
+        <h3>Related</h3>
+        <ul class="side-links">
+          <li><span class="dot"></span><a href="calendar-maker.html">Calendar maker</a></li>
+          <li><span class="dot"></span><a href="resume.html">Resume maker</a></li>
+          <li><span class="dot"></span><a href="mock-test.html">Mock test</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script>
+(function(){
+  'use strict';
+  var dob=document.getElementById('dob'), asOn=document.getElementById('asOn');
+  var today=new Date();
+  asOn.value=today.toISOString().slice(0,10);
+
+  function calc(){
+    var b=new Date(dob.value), a=new Date(asOn.value);
+    if(isNaN(b)||isNaN(a)||a<b){
+      document.getElementById('subline').textContent='Please pick a birth date earlier than the second date.';
+      document.getElementById('bigAge').textContent='—';
+      return;
+    }
+    var y=a.getFullYear()-b.getFullYear();
+    var m=a.getMonth()-b.getMonth();
+    var d=a.getDate()-b.getDate();
+    if(d<0){ m--; d+=new Date(a.getFullYear(),a.getMonth(),0).getDate(); }
+    if(m<0){ y--; m+=12; }
+
+    var totalDays=Math.floor((a-b)/86400000);
+    document.getElementById('bigAge').innerHTML=y+' <span>years</span> '+m+' <span>months</span> '+d+' <span>days</span>';
+    document.getElementById('subline').textContent='From '+b.toDateString()+' to '+a.toDateString();
+    document.getElementById('y').textContent=y;
+    document.getElementById('m').textContent=m;
+    document.getElementById('d').textContent=d;
+    document.getElementById('weeks').textContent=Math.floor(totalDays/7).toLocaleString('en-IN');
+    document.getElementById('days').textContent=totalDays.toLocaleString('en-IN');
+    document.getElementById('hours').textContent=(totalDays*24).toLocaleString('en-IN');
+
+    var dows=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    document.getElementById('dow').textContent=dows[b.getDay()]+', '+b.toDateString();
+
+    var nb=new Date(a.getFullYear(),b.getMonth(),b.getDate());
+    if(nb<a) nb.setFullYear(a.getFullYear()+1);
+    var until=Math.ceil((nb-a)/86400000);
+    document.getElementById('nextBd').textContent=nb.toDateString();
+    document.getElementById('untilBd').textContent=until+' day(s)';
+
+    var z=['Capricorn','Aquarius','Pisces','Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius'];
+    var cut=[20,19,21,20,21,21,23,23,23,23,22,22];
+    var zi=b.getMonth()+ (b.getDate()>cut[b.getMonth()]?1:0);
+    document.getElementById('zodiac').textContent=z[zi%12];
+    document.getElementById('beats').textContent=(totalDays*24*60*72).toLocaleString('en-IN')+' beats';
+    document.getElementById('sleep').textContent=(totalDays*8).toLocaleString('en-IN')+' hours';
+    document.getElementById('status').textContent='Calculated'; document.getElementById('status').className='status ok';
+  }
+  document.getElementById('calc').addEventListener('click',calc);
+  document.getElementById('today').addEventListener('click',function(){ asOn.value=new Date().toISOString().slice(0,10); calc(); });
+  [dob,asOn].forEach(function(n){ n.addEventListener('change',calc); });
+})();
+</script>
+</body>
+</html>

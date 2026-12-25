@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Page not found — ShadowxCSC</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{--brand:#6d28d9}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;
+    font-family:'Outfit','Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+    background:radial-gradient(900px 380px at 15% -10%,#7c3aed 0%,transparent 60%),
+               radial-gradient(800px 360px at 92% 0%,#4338ca 0%,transparent 55%),
+               linear-gradient(160deg,#2b0b5e 0%,#3f1191 45%,#1b0b3f 100%);
+    color:#ede9fe}
+  .card{max-width:520px;text-align:center}
+  .mark{width:64px;height:64px;border-radius:18px;margin:0 auto 18px;display:grid;place-items:center;
+    background:linear-gradient(135deg,#6d28d9,#8b5cf6 60%,#22d3ee);color:#fff;font-weight:800;font-size:1.2rem;
+    box-shadow:0 14px 34px rgba(109,40,217,.45)}
+  h1{color:#fff;font-size:clamp(1.6rem,5vw,2.4rem);margin:0 0 8px;letter-spacing:-.02em}
+  p{color:#c9c0ea;font-size:.97rem;line-height:1.6;margin:0 0 22px}
+  .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  a.btn{display:inline-block;padding:.75rem 1.3rem;border-radius:12px;text-decoration:none;font-weight:700;font-size:.94rem;
+    background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff;box-shadow:0 8px 20px rgba(245,158,11,.3)}
+  a.ghost{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#f5f3ff;box-shadow:none}
+  .foot{margin-top:26px;font-size:.78rem;color:#a99cd6}
+  .foot b{color:#fff}.foot .x{color:#ef4444;font-weight:900}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="mark">SX</div>
+    <h1>404 — page not found</h1>
+    <p>The link you followed may be broken, or the page may have moved. Every ShadowxCSC tool is reachable from the tools directory.</p>
+    <div class="btns">
+      <a class="btn" id="home" href="./">Go to homepage</a>
+      <a class="btn ghost" id="tools" href="./tools.html">All tools</a>
+    </div>
+    <div class="foot">© 2026 <b>God<span class="x">X</span>Shadow</b> — by Krishna UPX61</div>
+  </div>
+<script>
+  /* works on root domains and on project pages like /repo-name/ */
+  (function () {
+    var seg = location.pathname.split('/').filter(Boolean);
+    var base = '/';
+    if (location.hostname.slice(-10) === 'github.io' && seg.length) base = '/' + seg[0] + '/';
+    else if (seg.length && /\./.test(seg[seg.length - 1])) base = '/' + seg.slice(0, -1).join('/') + (seg.length > 1 ? '/' : '');
+    document.getElementById('home').href = base;
+    document.getElementById('tools').href = base + 'tools.html';
+  })();
+</script>
+</body>
+</html>

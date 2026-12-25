@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>File Organizer — Sort Files into Folders by Type (ZIP) | ShadowxCSC</title>
+<meta name="description" content="Select a messy batch of files and get them sorted into clean folders by type — images, documents, PDFs, audio, video, archives — packaged as one ZIP.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  .group-card{border:1px solid var(--line);border-radius:11px;padding:.7rem .8rem;background:#fcfcff;margin-bottom:.5rem}
+  .group-card h4{margin:0 0 .3rem;font-size:.88rem;display:flex;justify-content:space-between}
+  .group-card .files{font-size:.78rem;color:var(--muted);word-break:break-word}
+  .pill{font-size:.72rem;background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:.05rem .45rem;font-weight:800}
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="tools.html">Tools</a> › File Organizer</div>
+    <h1>File Organizer</h1>
+    <p>Dump a messy download folder here and get it back sorted: one folder per file type, duplicates flagged, everything inside a single ZIP. Your files are never uploaded.</p>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="tool-shell">
+    <div>
+      <div class="panel">
+        <div class="panel-title"><h2>1 · Select files</h2><span class="status" id="status">Ready</span></div>
+        <div class="drop" id="drop">
+          <div class="ico">⌸</div>
+          <strong>Drop any number of files or click to browse</strong>
+          <span class="small">Works with folders too (Chrome / Edge) — or pick a whole selection with Ctrl + A</span>
+          <input type="file" id="fileInput" multiple class="hidden">
+        </div>
+        <input type="file" id="folderInput" webkitdirectory directory multiple class="hidden">
+        <div class="btn-row" style="margin-top:.8rem"><button class="btn btn-sm btn-outline" id="pickFolder">📁 Pick a whole folder</button></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><h3>2 · Organize</h3></div>
+        <div class="row">
+          <div class="field"><label>Folder style</label>
+            <select id="style">
+              <option value="type" selected>One folder per file type</option>
+              <option value="ext">One folder per exact extension</option>
+              <option value="date">One folder per year-month</option>
+            </select>
+          </div>
+          <div class="field"><label>Rename duplicates</label>
+            <select id="dupes"><option value="rename" selected>Add (1), (2)…</option><option value="keep">Keep original names</option></select>
+          </div>
+        </div>
+        <div class="progress"><i id="bar"></i></div>
+        <div class="btn-row">
+          <button class="btn" id="run" disabled>⌸ Organize &amp; ZIP</button>
+          <button class="btn btn-ghost" id="clear">✕ Clear list</button>
+        </div>
+        <p class="status" id="result" style="margin-top:.6rem"></p>
+      </div>
+
+      <div class="panel hidden" id="planPanel">
+        <div class="panel-title"><h3>Plan</h3><span class="small" id="planInfo"></span></div>
+        <div id="plan"></div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="side-card">
+        <h3>Folder rules used</h3>
+        <table class="tbl">
+          <tr><th>Group</th><th>Extensions</th></tr>
+          <tr><td>Images</td><td>jpg png webp gif bmp heic</td></tr>
+          <tr><td>Documents</td><td>doc docx pdf txt rtf odt</td></tr>
+          <tr><td>Sheets</td><td>xls xlsx csv ods</td></tr>
+          <tr><td>Slides</td><td>ppt pptx odp</td></tr>
+          <tr><td>Audio</td><td>mp3 wav m4a ogg</td></tr>
+          <tr><td>Video</td><td>mp4 mkv avi mov</td></tr>
+          <tr><td>Archives</td><td>zip rar 7z tar gz</td></tr>
+        </table>
+      </div>
+      <div class="side-card" style="margin-top:1rem">
+        <h3>Related</h3>
+        <ul class="side-links">
+          <li><span class="dot"></span><a href="image-compress.html">Image compressor</a></li>
+          <li><span class="dot"></span><a href="pdf-compress.html">PDF compressor</a></li>
+          <li><span class="dot"></span><a href="pdf-editor.html">PDF editor</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script src="assets/vendor/jszip.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  var files=[];
+  var GROUPS={images:['jpg','jpeg','png','webp','gif','bmp','heic','svg'],documents:['doc','docx','pdf','txt','rtf','odt','pages'],
+    sheets:['xls','xlsx','csv','ods'],slides:['ppt','pptx','odp'],audio:['mp3','wav','m4a','ogg','aac'],
+    video:['mp4','mkv','avi','mov','webm'],archives:['zip','rar','7z','tar','gz'],programs:['exe','msi','apk'],fonts:['ttf','otf','woff','woff2']};
+
+  var el={drop:document.getElementById('drop'),input:document.getElementById('fileInput'),folder:document.getElementById('folderInput'),
+    status:document.getElementById('status'),result:document.getElementById('result'),bar:document.getElementById('bar'),
+    style:document.getElementById('style'),dupes:document.getElementById('dupes'),run:document.getElementById('run'),
+    clear:document.getElementById('clear'),plan:document.getElementById('plan'),planPanel:document.getElementById('planPanel'),
+    planInfo:document.getElementById('planInfo')};
+
+  el.drop.addEventListener('click',function(){el.input.click();});
+  ['dragenter','dragover'].forEach(function(e){el.drop.addEventListener(e,function(ev){ev.preventDefault();el.drop.classList.add('drag');});});
+  ['dragleave','drop'].forEach(function(e){el.drop.addEventListener(e,function(ev){ev.preventDefault();el.drop.classList.remove('drag');});});
+  el.drop.addEventListener('drop',function(e){ add(e.dataTransfer.files); });
+  el.input.addEventListener('change',function(){ add(el.input.files); el.input.value=''; });
+  document.getElementById('pickFolder').addEventListener('click',function(){ el.folder.click(); });
+  el.folder.addEventListener('change',function(){ add(el.folder.files); el.folder.value=''; });
+  el.clear.addEventListener('click',function(){ files=[]; el.planPanel.classList.add('hidden'); el.result.textContent=''; el.bar.style.width='0'; update(); });
+
+  function add(list){
+    Array.prototype.forEach.call(list,function(f){ files.push(f); });
+    update();
+  }
+  function extOf(name){
+    var m=name.match(/\.([a-z0-9]+)$/i);
+    return m? m[1].toLowerCase() : 'others';
+  }
+  function groupOf(ext){
+    for(var g in GROUPS) if(GROUPS[g].indexOf(ext)>-1) return g;
+    return 'others';
+  }
+  function folderFor(f){
+    var ext=extOf(f.name);
+    if(el.style.value==='ext') return ext.toUpperCase()+' files';
+    if(el.style.value==='date'){
+      var d=new Date(f.lastModified||Date.now());
+      return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    }
+    var g=groupOf(ext);
+    return g.charAt(0).toUpperCase()+g.slice(1);
+  }
+
+  function plan(){
+    var map={};
+    files.forEach(function(f){
+      var folder=folderFor(f);
+      (map[folder]=map[folder]||[]).push(f);
+    });
+    return map;
+  }
+
+  function update(){
+    el.run.disabled=!files.length;
+    el.status.textContent=files.length? files.length+' file(s) selected' : 'Ready';
+    el.status.className='status'+(files.length?' ok':'');
+    if(!files.length) return;
+    var map=plan();
+    el.planPanel.classList.remove('hidden');
+    el.planInfo.textContent=Object.keys(map).length+' folders · '+files.length+' files';
+    el.plan.innerHTML=Object.keys(map).sort().map(function(k){
+      return '<div class="group-card"><h4><span>📁 '+SX.esc(k)+'</span><span class="pill">'+map[k].length+'</span></h4>'+
+        '<div class="files">'+map[k].slice(0,12).map(function(f){return SX.esc(f.name);}).join(' · ')+(map[k].length>12?' …':'')+'</div></div>';
+    }).join('');
+  }
+  el.style.addEventListener('change',update);
+
+  el.run.addEventListener('click',async function(){
+    if(!files.length) return;
+    el.run.disabled=true;
+    var map=plan();
+    var zip=new JSZip();
+    var used={};
+    var total=files.length, done=0;
+
+    for(var folder in map){
+      var names={};
+      for(var i=0;i<map[folder].length;i++){
+        var f=map[folder][i];
+        var name=f.name;
+        if(names[name]){
+          if(el.dupes.value==='rename'){
+            var base=name.replace(/(\.[^.]+)?$/,''), ext=(name.match(/\.[^.]+$/)||[''])[0];
+            var n=1;
+            while(names[base+' ('+n+')'+ext]) n++;
+            name=base+' ('+n+')'+ext;
+          }
+        }
+        names[name]=true;
+        zip.folder(folder).file(name, f);
+        done++;
+        el.bar.style.width=Math.round(done/total*100)+'%';
+        if(done%20===0) await new Promise(function(r){setTimeout(r,0);});
+      }
+    }
+
+    el.result.className='status'; el.result.textContent='Packing ZIP…';
+    var blob=await zip.generateAsync({type:'blob'}, function(meta){
+      el.result.textContent='Packing ZIP… '+meta.percent.toFixed(0)+'%';
+    });
+    SX.download(blob,'shadowxcsc-organized.zip');
+    el.result.className='status ok';
+    el.result.textContent='Done — '+Object.keys(map).length+' folders, '+files.length+' files ('+SX.fmtBytes(blob.size)+').';
+    SX.toast('ZIP downloaded','ok');
+    el.run.disabled=false;
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>

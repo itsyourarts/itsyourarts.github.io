@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Passport Size Photo Maker — A4 / 4x6 Print Sheet Free | ShadowxCSC</title>
+<meta name="description" content="Make passport size photos online free. Crop to 35x45mm, 51x51mm or 2x2 inch and print 4, 8 or 21 copies on an A4, A5 or 4x6 sheet with DPI control.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/vendor/cropper.min.css">
+<style>
+  #cropWrap{max-height:420px;background:#111;border-radius:12px;overflow:hidden}
+  #cropImg{max-width:100%;display:block}
+  .sheet-preview{display:grid;place-items:center;padding:1rem;background:#eef0f6;border-radius:12px;overflow:auto}
+  .sheet-preview canvas{background:#fff;box-shadow:0 10px 30px rgba(15,23,42,.18);max-width:100%;height:auto}
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="tools.html">Tools</a> › Passport Photo</div>
+    <h1>Passport Size Photo Maker</h1>
+    <p>Crop your photo to an exact government size, then print 4, 8 or 21 copies on one sheet. Choose DPI so the printed millimetres come out correct.</p>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="tool-shell">
+    <div>
+      <div class="panel">
+        <div class="panel-title"><h2>1 · Upload a photo</h2><span class="status" id="status">Ready</span></div>
+        <div class="drop" id="drop">
+          <div class="ico">👤</div>
+          <strong>Drop a clear face photo or click to browse</strong>
+          <span class="small">Front facing, plain background · JPG / PNG / WEBP</span>
+          <input type="file" id="fileInput" accept="image/*" class="hidden">
+        </div>
+        <div id="cropWrap" class="hidden" style="margin-top:1rem"><img id="cropImg" alt="Photo to crop"></div>
+        <div class="btn-row" style="margin-top:.8rem">
+          <button class="btn btn-sm btn-outline hidden" id="rotateBtn">↻ Rotate</button>
+          <button class="btn btn-sm btn-ghost hidden" id="changeBtn">Change photo</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><h3>2 · Size &amp; sheet settings</h3></div>
+        <div class="row">
+          <div class="field">
+            <label for="sizePreset">Photo size</label>
+            <select id="sizePreset">
+              <option value="35x45">35 × 45 mm — India passport / visa</option>
+              <option value="51x51">51 × 51 mm — 2 × 2 inch (US visa)</option>
+              <option value="25x35">25 × 35 mm — stamp size</option>
+              <option value="35x35">35 × 35 mm — square</option>
+              <option value="custom">Custom size…</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="paper">Print sheet</label>
+            <select id="paper">
+              <option value="a4">A4 — 210 × 297 mm</option>
+              <option value="a5">A5 — 148 × 210 mm</option>
+              <option value="4x6">4 × 6 inch photo paper</option>
+            </select>
+          </div>
+        </div>
+        <div class="row hidden" id="customRow">
+          <div class="field"><label for="cw">Width (mm)</label><input type="number" id="cw" value="35" min="15" max="150"></div>
+          <div class="field"><label for="ch">Height (mm)</label><input type="number" id="ch" value="45" min="15" max="150"></div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="copies">Copies on the sheet</label>
+            <select id="copies">
+              <option value="4">4 copies</option>
+              <option value="6">6 copies</option>
+              <option value="8" selected>8 copies</option>
+              <option value="12">12 copies</option>
+              <option value="16">16 copies</option>
+              <option value="auto">Fill the sheet automatically</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dpi">Print DPI</label>
+            <select id="dpi"><option value="300" selected>300 DPI (print quality)</option><option value="600">600 DPI (photo lab)</option></select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="gap">Gap between photos (mm)</label>
+            <input type="number" id="gap" value="3" min="0" max="15">
+          </div>
+          <div class="field">
+            <label for="bg">Sheet background</label>
+            <select id="bg"><option value="#ffffff" selected>White</option><option value="#f2f4f8">Light grey (cutting guide)</option></select>
+          </div>
+        </div>
+        <label class="check" style="margin-bottom:.8rem"><input type="checkbox" id="guides" checked> Show cutting guide lines</label>
+        <div class="btn-row">
+          <button class="btn" id="makeSheet" disabled>🖼 Build print sheet</button>
+          <button class="btn btn-outline" id="dlJpg" disabled>⬇ JPG</button>
+          <button class="btn btn-outline" id="dlPdf" disabled>⬇ PDF</button>
+          <button class="btn btn-ghost" id="dlSingle" disabled>⬇ Single photo</button>
+        </div>
+        <p class="status" id="result" style="margin-top:.7rem"></p>
+      </div>
+
+      <div class="panel" id="previewPanel" style="display:none">
+        <div class="panel-title"><h3>Print sheet preview</h3><span class="small" id="sheetInfo"></span></div>
+        <div class="sheet-preview"><canvas id="sheetCanvas"></canvas></div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="side-card">
+        <h3>Photo rules that get rejected</h3>
+        <ul class="small" style="color:var(--muted);padding-left:1.1rem;margin:0">
+          <li style="margin-bottom:.4rem">Face should cover 70–80% of the frame height.</li>
+          <li style="margin-bottom:.4rem">Plain light background — no wall shadows.</li>
+          <li style="margin-bottom:.4rem">Both ears visible, no glasses glare, neutral expression.</li>
+          <li>Do not over-brighten: form scanners reject blown-out faces.</li>
+        </ul>
+      </div>
+      <div class="side-card" style="margin-top:1rem">
+        <h3>Print tip</h3>
+        <p class="small" style="color:var(--muted);margin:0">Print at <b>100% / actual size</b>. If your printer dialogue says “fit to page”, the millimetre size will be wrong.</p>
+      </div>
+      <div class="side-card" style="margin-top:1rem">
+        <h3>Related</h3>
+        <ul class="side-links">
+          <li><span class="dot"></span><a href="image-compress.html">Image compressor</a></li>
+          <li><span class="dot"></span><a href="bg-remove.html">Background remover</a></li>
+          <li><span class="dot"></span><a href="auto-crop.html">Auto crop to A4</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script src="assets/vendor/cropper.min.js"></script>
+<script src="assets/vendor/jspdf.umd.min.js"></script>
+<script src="assets/js/tools/passport.js"></script>
+</body>
+</html>

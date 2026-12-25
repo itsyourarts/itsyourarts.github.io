@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendar Maker — Free Printable Monthly & Year Calendar | ShadowxCSC</title>
+<meta name="description" content="Make a printable monthly or full-year calendar for any year. Add notes, choose week start, then print or download a clean PDF — totally free.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  .cal-layout{display:grid;grid-template-columns:340px 1fr;gap:1.2rem;align-items:start}
+  @media(max-width:1050px){.cal-layout{grid-template-columns:1fr}}
+  .sheet-holder{background:#eef0f6;border-radius:14px;padding:1rem;overflow:auto}
+  .cal-sheet{background:#fff;max-width:780px;margin:0 auto;padding:26px 28px;box-shadow:0 14px 40px rgba(15,23,42,.16)}
+  .cal-sheet h2{margin:0 0 4px;font-size:22px;color:#111827}
+  .cal-sheet .sub{font-size:11px;color:#6b7280;margin-bottom:12px}
+  .cal-sheet .notes{margin-top:12px;font-size:10px;color:#4b5563;border-top:1px dashed #d1d5db;padding-top:8px;white-space:pre-wrap}
+  .cal-sheet .brandline{display:flex;justify-content:space-between;align-items:center;border-bottom:2.5px solid var(--cal,#6d28d9);padding-bottom:6px;margin-bottom:12px}
+  .cal-sheet .brandline span{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--cal,#6d28d9);font-weight:800}
+  .cal-grid .day b{color:var(--cal,#6d28d9)}
+  .cal-grid .day.sun b{color:#dc2626}
+  @media print{
+    .site-nav,.site-footer,.no-print,.page-head{display:none!important}
+    .sheet-holder{background:#fff;padding:0}
+    .cal-sheet{box-shadow:none;max-width:none;padding:0}
+    .cal-layout{display:block}
+    @page{size:A4 landscape;margin:8mm}
+  }
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="tools.html">Tools</a> › Calendar Maker</div>
+    <h1>Calendar Maker</h1>
+    <p>Any year, any month — with your own heading, notes column and accent colour. Print it for the shop wall or keep the whole year on one page.</p>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="cal-layout">
+    <div class="no-print">
+      <div class="panel">
+        <div class="panel-title"><h3>Calendar settings</h3></div>
+        <div class="field"><label>View</label>
+          <select id="view"><option value="year" selected>Full year (12 months)</option><option value="month">Single month (large)</option></select>
+        </div>
+        <div class="row"><div class="field"><label>Year</label><input type="number" id="year" value="2026" min="1900" max="2200"></div>
+        <div class="field"><label>Month</label><select id="month"></select></div></div>
+        <div class="row"><div class="field"><label>Week starts on</label>
+          <select id="weekStart"><option value="0" selected>Sunday</option><option value="1">Monday</option></select></div>
+        <div class="field"><label>Accent colour</label><input type="color" id="calColor" value="#6d28d9"></div></div>
+        <div class="field"><label>Heading</label><input type="text" id="heading" value="ShadowxCSC · Annual Calendar"></div>
+        <div class="field"><label>Notes (one per line)</label><textarea id="notes" rows="4">Exam week: 12–18 March
+GST filing: 11th &amp; 20th every month
+Office closed: 26 January, 15 August</textarea></div>
+        <div class="btn-row">
+          <button class="btn" id="dlPdf">⬇ Download PDF</button>
+          <button class="btn btn-outline" id="printBtn">🖨 Print</button>
+        </div>
+        <p class="status" id="status" style="margin-top:.6rem"></p>
+      </div>
+    </div>
+
+    <div>
+      <div class="sheet-holder"><div class="cal-sheet" id="sheet"></div></div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script src="assets/vendor/html2canvas.min.js"></script>
+<script src="assets/vendor/jspdf.umd.min.js"></script>
+<script src="assets/js/docpdf.js"></script>
+<script>
+(function(){
+  'use strict';
+  var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+  var monthSel=document.getElementById('month');
+  monthSel.innerHTML=MONTHS.map(function(m,i){ return '<option value="'+i+'"'+(i===new Date().getMonth()?' selected':'')+'>'+m+'</option>'; }).join('');
+
+  function v(id){ var n=document.getElementById(id); return n?n.value:''; }
+
+  function monthGrid(year,month,weekStart){
+    var first=new Date(year,month,1).getDay();
+    var days=new Date(year,month+1,0).getDate();
+    var offset=(first-weekStart+7)%7;
+    var cells=[];
+    for(var i=0;i<offset;i++) cells.push(null);
+    for(var d=1;d<=days;d++) cells.push(d);
+    while(cells.length%7!==0) cells.push(null);
+    return cells;
+  }
+
+  function buildMonth(year,month,weekStart,compact){
+    var cells=monthGrid(year,month,weekStart);
+    var dows=DOW.slice(weekStart).concat(DOW.slice(0,weekStart));
+    var html='<div style="margin-bottom:'+(compact?14:20)+'px">';
+    html+='<div style="font-weight:800;font-size:'+(compact?11:15)+'px;color:#111827;margin-bottom:4px">'+MONTHS[month]+' '+year+'</div>';
+    html+='<div class="cal-grid" style="font-size:'+(compact?8:10)+'px">';
+    dows.forEach(function(d){ html+='<div class="dow">'+d.slice(0,compact?2:3)+'</div>'; });
+    cells.forEach(function(day,idx){
+      if(day===null){ html+='<div class="day empty"></div>'; return; }
+      var dowIdx=(idx)%7;
+      var realDow=(weekStart+dowIdx)%7;
+      html+='<div class="day'+(realDow===0?' sun':'')+'" style="min-height:'+(compact?'34':70)+'px"><b>'+day+'</b></div>';
+    });
+    html+='</div></div>';
+    return html;
+  }
+
+  function render(){
+    var year=parseInt(v('year'),10)||new Date().getFullYear();
+    var month=parseInt(v('month'),10)||0;
+    var weekStart=parseInt(v('weekStart'),10)||0;
+    var color=v('calColor');
+    var view=v('view');
+    var sheet=document.getElementById('sheet');
+    sheet.style.setProperty('--cal',color);
+
+    var html='<div class="brandline"><span id="h1">'+SX.esc(v('heading'))+'</span><span>'+(view==='year'?year:MONTHS[month]+' '+year)+'</span></div>';
+
+    if(view==='year'){
+      html+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px">';
+      for(var m=0;m<12;m++) html+=buildMonth(year,m,weekStart,true);
+      html+='</div>';
+    } else {
+      html+=buildMonth(year,month,weekStart,false);
+    }
+
+    var notes=v('notes').split('\n').filter(function(n){return n.trim();});
+    if(notes.length) html+='<div class="notes"><b>Notes</b><br>'+notes.map(function(n){return SX.esc(n);}).join('<br>')+'</div>';
+
+    sheet.innerHTML=html;
+  }
+
+  document.addEventListener('input',render);
+  document.addEventListener('change',render);
+
+  document.getElementById('dlPdf').addEventListener('click',async function(){
+    var st=document.getElementById('status'); st.className='status'; st.textContent='Building PDF…';
+    try{
+      await SXDoc.toPdf(document.getElementById('sheet'),'shadowxcsc-calendar-'+v('year')+'.pdf','a4');
+      st.className='status ok'; st.textContent='Calendar PDF downloaded.';
+    }catch(e){ st.className='status err'; st.textContent='Failed: '+e.message; }
+  });
+  document.getElementById('printBtn').addEventListener('click',function(){ window.print(); });
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to Edit a PDF Online for Free — Pages, Rotation & Merge | ShadowxCSC</title>
+<meta name="description" content="Step-by-step guide to editing a PDF without paid software: remove a wrong page, rotate a scan, reorder pages and merge multiple PDFs into one upload-ready file.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>.article p,.article li{color:#334155;font-size:.98rem;line-height:1.75}.article h2{margin-top:1.8rem}</style>
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="blog.html">Blog</a> › Edit a PDF</div>
+    <h1>How to edit a PDF online for free</h1>
+    <p>5 min read · PDF tools</p>
+  </div>
+</div>
+
+<main>
+<div class="container container-narrow article">
+  <p>“Editing a PDF” means two very different jobs. One is changing the <b>pages</b> — order, rotation, which pages exist, which files are combined. The other is changing the <b>content</b> inside a page — the text and images. Most people actually need the first one, and it takes about ninety seconds.</p>
+
+  <h2>Job one: page-level editing</h2>
+  <p>This is what our <a href="pdf-editor.html">PDF editor</a> does. You load one or more PDFs, see thumbnails of every page, then drag them into the order you want.</p>
+  <ol>
+    <li><b>Delete a wrong page</b> — click the small ✕ on the thumbnail. Useful when a scan captured a blank back side.</li>
+    <li><b>Rotate a sideways scan</b> — the ↻ button rotates 90° at a time, and “rotate all” fixes a whole document photographed sideways.</li>
+    <li><b>Reorder</b> — drag a page before or after another. This is how you put a signature page at the end instead of the middle.</li>
+    <li><b>Merge</b> — add a second PDF and its pages join the same grid, so page 1 can come from one file and page 2 from another.</li>
+    <li><b>Split</b> — export each page as its own PDF inside a ZIP when a portal wants one document per page.</li>
+  </ol>
+  <p>Because pages are copied rather than re-rendered, the text stays selectable and the resolution is untouched. Only the rotation flag changes.</p>
+
+  <h2>Job two: changing text inside a page</h2>
+  <p>True text editing inside an arbitrary PDF is hard — the file stores positioned glyphs, not paragraphs, so “editing a sentence” often means rebuilding the layout. Practical options:</p>
+  <ul>
+    <li><b>Overlay approach:</b> generate a new page with the correct text (letterhead or invoice maker), then merge it with the original using the editor.</li>
+    <li><b>Convert to text:</b> use <a href="pdf-to-image.html">PDF → text</a> extraction, paste into a document, edit freely, then print back to PDF.</li>
+    <li><b>Ask for the source:</b> if the issuing office can send a DOCX or an editable form, that is always cleaner than patching a PDF.</li>
+  </ul>
+  <p>One honest warning: never edit a certificate, marksheet or official document to change facts. Altering such a document is a serious offence; these tools are for assembling your own paperwork.</p>
+
+  <h2>When a PDF refuses to open</h2>
+  <table class="tbl">
+    <tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr>
+    <tr><td>“Password protected” error</td><td>Owner password set by the issuer</td><td>Ask the issuer for an unlocked copy</td></tr>
+    <tr><td>Blank thumbnails</td><td>Very large scan, slow render</td><td>Wait a moment or use fewer pages</td></tr>
+    <tr><td>File too big to upload</td><td>Uncompressed scans</td><td>Use the <a href="pdf-compress.html">PDF compressor</a></td></tr>
+  </table>
+
+  <h2>Keep the file size portal-friendly</h2>
+  <p>After merging, run the result through the compressor if the portal has a size limit — a 12-page scan can easily land between 8 MB and 25 MB, while most portals cap at 2–5 MB. Compressing to 120 DPI at quality 0.7 is usually enough to stay readable while cutting 80–90% of the weight.</p>
+
+  <div class="note"><div><b>Order that works:</b> delete → rotate → reorder → merge → compress → upload. Doing compression last avoids compressing the same page twice.</div></div>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

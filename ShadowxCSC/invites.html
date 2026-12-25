@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Animated Invitation Card Maker — Wedding & Birthday | ShadowxCSC</title>
+<meta name="description" content="Create an animated wedding, engagement or birthday invitation card online. Customise names, date, venue and colours, then download the animation as an HTML file or a still PNG.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  .inv-layout{display:grid;grid-template-columns:360px 1fr;gap:1.2rem;align-items:start}
+  @media(max-width:1050px){.inv-layout{grid-template-columns:1fr}}
+  .stage{background:#e9e6f5;border-radius:14px;padding:1.2rem;display:grid;place-items:center;overflow:auto}
+  /* the animated card */
+  .acard{width:330px;height:560px;border-radius:18px;position:relative;overflow:hidden;box-shadow:0 18px 50px rgba(15,23,42,.28);
+    background:linear-gradient(160deg,#2b0b5e,#6d28d9 55%,#b45309);color:#fff;display:flex;flex-direction:column;justify-content:center;
+    align-items:center;text-align:center;padding:26px 22px;font-family:Georgia,'Times New Roman',serif;
+    animation:cardIn 1.4s cubic-bezier(.2,.8,.2,1) both}
+  .acard::before{content:"";position:absolute;inset:12px;border:1px solid rgba(255,255,255,.42);border-radius:12px;pointer-events:none;
+    animation:borderGlow 4s ease-in-out infinite}
+  .acard .shine{position:absolute;top:-40%;left:-60%;width:60%;height:200%;transform:rotate(18deg);
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:shine 4.5s ease-in-out infinite}
+  .acard .om{font-size:22px;letter-spacing:4px;opacity:.9;animation:fadeUp 1s .2s both}
+  .acard .kicker{font-size:10px;letter-spacing:5px;text-transform:uppercase;opacity:.85;margin-top:14px;animation:fadeUp 1s .35s both}
+  .acard h1{font-size:32px;margin:12px 0 4px;line-height:1.18;color:#fff;animation:fadeUp 1s .5s both}
+  .acard .amp{font-size:20px;opacity:.85;margin:2px 0;animation:fadeUp 1s .6s both}
+  .acard h2{font-size:26px;margin:0 0 10px;color:#fff;animation:fadeUp 1s .7s both}
+  .acard .date{margin-top:14px;font-size:14px;letter-spacing:2px;animation:fadeUp 1s .85s both}
+  .acard .venue{font-size:12px;opacity:.9;margin-top:6px;line-height:1.5;animation:fadeUp 1s .95s both}
+  .acard .foot{position:absolute;bottom:26px;left:0;right:0;font-size:9.5px;letter-spacing:2.5px;text-transform:uppercase;opacity:.75;animation:fadeUp 1s 1.1s both}
+  .acard .petal{position:absolute;font-size:14px;opacity:.85;animation:fall linear infinite}
+  @keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+  @keyframes borderGlow{0%,100%{border-color:rgba(255,255,255,.35)}50%{border-color:rgba(255,255,255,.75)}}
+  @keyframes fall{from{transform:translateY(-20px) rotate(0)}to{transform:translateY(600px) rotate(320deg)}}
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="tools.html">Tools</a> › Animated Invites</div>
+    <h1>Animated Invitation Cards</h1>
+    <p>An invite with a gentle animated card entrance, falling petals and a shimmer border — send it on WhatsApp as an HTML file, or grab a still image for printing.</p>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="inv-layout">
+    <div class="no-print">
+      <div class="panel">
+        <div class="panel-title"><h3>Event</h3></div>
+        <div class="field"><label>Occasion</label>
+          <select id="occ">
+            <option value="wedding" selected>Wedding</option>
+            <option value="engagement">Engagement / Ring ceremony</option>
+            <option value="birthday">Birthday</option>
+            <option value="anniversary">Anniversary</option>
+          </select>
+        </div>
+        <div class="row"><div class="field"><label>Name 1</label><input type="text" id="n1" value="Priya"></div>
+        <div class="field"><label>Name 2 (optional)</label><input type="text" id="n2" value="Aarav"></div></div>
+        <div class="row"><div class="field"><label>Date</label><input type="text" id="date" value="18 February 2027"></div>
+        <div class="field"><label>Time</label><input type="text" id="time" value="7:00 PM onwards"></div></div>
+        <div class="field"><label>Venue</label><input type="text" id="venue" value="Hotel Clarks Awadh, Lucknow"></div>
+        <div class="field"><label>Footer line</label><input type="text" id="footer" value="Sharma &amp; Verma families"></div>
+        <div class="field"><label>Top symbol</label>
+          <select id="sym"><option value="ॐ">ॐ</option><option value="❁">❁</option><option value="✧">✧</option><option value="✿">✿</option><option value="">None</option></select>
+        </div>
+        <div class="row"><div class="field"><label>Colour 1</label><input type="color" id="c1" value="#2b0b5e"></div>
+        <div class="field"><label>Colour 2</label><input type="color" id="c2" value="#6d28d9"></div></div>
+        <div class="field"><label>Colour 3</label><input type="color" id="c3" value="#b45309"></div>
+        <div class="btn-row">
+          <button class="btn" id="dlHtml">⬇ Download animated card (.html)</button>
+          <button class="btn btn-outline" id="dlPng">⬇ Still PNG</button>
+        </div>
+        <p class="status" id="status" style="margin-top:.6rem"></p>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel no-print" style="display:flex;justify-content:space-between;align-items:center">
+        <b style="color:var(--ink)">Live preview</b><span class="small" style="color:var(--muted)">330 × 560 story size</span>
+      </div>
+      <div class="stage">
+        <div class="acard" id="card">
+          <div class="shine"></div>
+          <div class="om" id="o_sym">ॐ</div>
+          <div class="kicker" id="o_kicker">Together with our families</div>
+          <h1 id="o_n1">Priya</h1>
+          <div class="amp" id="o_amp">weds</div>
+          <h2 id="o_n2">Aarav</h2>
+          <div class="date" id="o_date">18 February 2027</div>
+          <div class="venue" id="o_venue">Hotel Clarks Awadh, Lucknow</div>
+          <div class="foot" id="o_foot">Sharma &amp; Verma families</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script src="assets/vendor/html2canvas.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  function v(id){ var n=document.getElementById(id); return n?n.value:''; }
+  function set(id,val){ var n=document.getElementById(id); if(n) n.textContent=val; }
+
+  var KICKERS={wedding:'Together with our families',engagement:'We are getting engaged',birthday:'You are invited to celebrate',anniversary:'Celebrating years together'};
+  var AMPS={wedding:'weds',engagement:'&',birthday:'turns',anniversary:'&'};
+
+  function render(){
+    var occ=v('occ');
+    set('o_sym', v('sym'));
+    set('o_kicker', KICKERS[occ]);
+    set('o_n1', v('n1'));
+    set('o_n2', v('n2'));
+    set('o_amp', v('n2')?AMPS[occ]:'');
+    document.getElementById('o_amp').style.display = v('n2')?'':'none';
+    set('o_date', [v('date'),v('time')].filter(Boolean).join(' · '));
+    set('o_venue', v('venue'));
+    set('o_foot', v('footer'));
+    document.getElementById('card').style.background='linear-gradient(160deg,'+v('c1')+','+v('c2')+' 55%,'+v('c3')+')';
+  }
+  document.addEventListener('input', render);
+  document.addEventListener('change', render);
+
+  function cardHtml(){
+    /* standalone animated page, self contained */
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'+
+      '<meta name="viewport" content="width=device-width,initial-scale=1">'+
+      '<title>'+(v('n1')||'Invitation')+' — Invitation</title><style>'+
+      'html,body{margin:0;height:100%;background:#0f0820;display:grid;place-items:center;font-family:Georgia,serif}'+
+      '.acard{width:330px;height:560px;border-radius:18px;position:relative;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.5);'+
+      'background:linear-gradient(160deg,'+v('c1')+','+v('c2')+' 55%,'+v('c3')+');color:#fff;display:flex;flex-direction:column;'+
+      'justify-content:center;align-items:center;text-align:center;padding:26px 22px;animation:cardIn 1.4s cubic-bezier(.2,.8,.2,1) both}'+
+      '.acard::before{content:"";position:absolute;inset:12px;border:1px solid rgba(255,255,255,.42);border-radius:12px;animation:glow 4s ease-in-out infinite}'+
+      '.shine{position:absolute;top:-40%;left:-60%;width:60%;height:200%;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:shine 4.5s ease-in-out infinite}'+
+      '.om{font-size:22px;letter-spacing:4px;animation:fadeUp 1s .2s both}.kicker{font-size:10px;letter-spacing:5px;text-transform:uppercase;opacity:.85;margin-top:14px;animation:fadeUp 1s .35s both}'+
+      'h1{font-size:32px;margin:12px 0 4px;animation:fadeUp 1s .5s both}.amp{font-size:20px;opacity:.85;animation:fadeUp 1s .6s both}'+
+      'h2{font-size:26px;margin:0 0 10px;animation:fadeUp 1s .7s both}.date{margin-top:14px;font-size:14px;letter-spacing:2px;animation:fadeUp 1s .85s both}'+
+      '.venue{font-size:12px;opacity:.9;margin-top:6px;line-height:1.5;animation:fadeUp 1s .95s both}'+
+      '.foot{position:absolute;bottom:26px;left:0;right:0;font-size:9.5px;letter-spacing:2.5px;text-transform:uppercase;opacity:.75;animation:fadeUp 1s 1.1s both}'+
+      '@keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}'+
+      '@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}'+
+      '@keyframes shine{0%,60%{left:-60%}100%{left:130%}}'+
+      '@keyframes glow{0%,100%{border-color:rgba(255,255,255,.35)}50%{border-color:rgba(255,255,255,.75)}}'+
+      '</style></head><body><div class="acard"><div class="shine"></div>'+
+      '<div class="om">'+SX.esc(v('sym'))+'</div>'+
+      '<div class="kicker">'+SX.esc(KICKERS[v('occ')])+'</div>'+
+      '<h1>'+SX.esc(v('n1'))+'</h1>'+
+      (v('n2')?'<div class="amp">'+SX.esc(AMPS[v('occ')])+'</div><h2>'+SX.esc(v('n2'))+'</h2>':'')+
+      '<div class="date">'+SX.esc([v('date'),v('time')].filter(Boolean).join(' · '))+'</div>'+
+      '<div class="venue">'+SX.esc(v('venue'))+'</div>'+
+      '<div class="foot">'+SX.esc(v('footer'))+'</div></div></body></html>';
+  }
+
+  document.getElementById('dlHtml').addEventListener('click',function(){
+    SX.download(new Blob([cardHtml()],{type:'text/html'}),'invitation-'+(v('n1')||'card').toLowerCase().replace(/\s+/g,'-')+'.html');
+    SX.toast('Animated card downloaded','ok');
+  });
+
+  document.getElementById('dlPng').addEventListener('click',async function(){
+    var st=document.getElementById('status'); st.className='status'; st.textContent='Rendering image…';
+    try{
+      var canvas=await html2canvas(document.getElementById('card'),{scale:3,backgroundColor:null,logging:false});
+      canvas.toBlob(function(b){ SX.download(b,'invitation-still.png'); }, 'image/png');
+      st.className='status ok'; st.textContent='Still image downloaded.';
+    }catch(e){ st.className='status err'; st.textContent='Failed: '+e.message; }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

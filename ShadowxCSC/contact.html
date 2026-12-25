@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact ShadowxCSC — Support, Feedback & Bug Reports</title>
+<meta name="description" content="Contact the ShadowxCSC team for bug reports, feature requests or questions about the free document and image tools.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Contact</div>
+    <h1>Contact Us</h1>
+    <p>Bug reports, print-size complaints, feature requests — all welcome. A specific report gets a fast fix.</p>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="tool-shell">
+    <div>
+      <div class="panel">
+        <div class="panel-title"><h2>Send a message</h2><span class="status" id="status"></span></div>
+        <form id="contactForm">
+          <div class="row">
+            <div class="field"><label for="cname">Your name</label><input type="text" id="cname" required placeholder="Full name"></div>
+            <div class="field"><label for="cmail">Email</label><input type="email" id="cmail" required placeholder="you@example.com"></div>
+          </div>
+          <div class="field"><label for="csubject">Topic</label>
+            <select id="csubject">
+              <option>A tool is not working</option>
+              <option>Print size / DPI problem</option>
+              <option>Feature request</option>
+              <option>Report incorrect information</option>
+              <option>Business / partnership</option>
+              <option>Something else</option>
+            </select>
+          </div>
+          <div class="field"><label for="cmsg">Message</label>
+            <textarea id="cmsg" rows="6" required placeholder="Tell us the tool name, your browser (Chrome / Firefox / Safari) and what happened…"></textarea>
+            <div class="hint">Screenshots help, but please never attach Aadhaar, PAN or bank documents.</div>
+          </div>
+          <button class="btn" type="submit">✉ Send message</button>
+        </form>
+        <p class="status" id="formResult" style="margin-top:.7rem"></p>
+      </div>
+    </div>
+
+    <aside>
+      <div class="side-card">
+        <h3>Direct email</h3>
+        <p class="small" style="color:var(--muted);margin:0 0 .5rem">Replace with your live address before publishing the site:</p>
+        <p class="mono" style="font-size:.9rem;color:var(--ink);margin:0">support@shadowxcsc.in</p>
+      </div>
+      <div class="side-card" style="margin-top:1rem">
+        <h3>Before you write</h3>
+        <ul class="small" style="color:var(--muted);padding-left:1.1rem;margin:0">
+          <li style="margin-bottom:.35rem">Tool not loading? Hard-refresh with Ctrl + F5.</li>
+          <li style="margin-bottom:.35rem">PDF unreadable? It may be password protected.</li>
+          <li>Print size wrong? Choose “100% / actual size”, not “fit to page”.</li>
+        </ul>
+      </div>
+      <div class="side-card" style="margin-top:1rem">
+        <h3>Fast links</h3>
+        <ul class="side-links">
+          <li><span class="dot"></span><a href="about.html">About us</a></li>
+          <li><span class="dot"></span><a href="privacy.html">Privacy policy</a></li>
+          <li><span class="dot"></span><a href="terms.html">Terms of use</a></li>
+          <li><span class="dot"></span><a href="tools.html">All tools</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script>
+document.getElementById('contactForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var res=document.getElementById('formResult');
+  var name=document.getElementById('cname').value.trim();
+  var mail=document.getElementById('cmail').value.trim();
+  var topic=document.getElementById('csubject').value;
+  var msg=document.getElementById('cmsg').value.trim();
+  if(!name||!mail||!msg){ res.className='status err'; res.textContent='Please fill name, email and message.'; return; }
+  /* Static site: hand off to the visitor's mail app with everything prefilled. */
+  var body='Name: '+name+'\nEmail: '+mail+'\nTopic: '+topic+'\n\n'+msg;
+  var href='mailto:support@shadowxcsc.in?subject='+encodeURIComponent('[ShadowxCSC] '+topic)+'&body='+encodeURIComponent(body);
+  window.location.href=href;
+  res.className='status ok';
+  res.textContent='Opening your email app with the message ready. If nothing opens, write to support@shadowxcsc.in directly.';
+  SX.toast('Email draft created','ok');
+});
+</script>
+</body>
+</html>

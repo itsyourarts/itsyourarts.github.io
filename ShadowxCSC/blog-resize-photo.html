@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to Resize a Photo Without Losing Quality (Form Upload Guide) | ShadowxCSC</title>
+<meta name="description" content="A practical guide to resizing photos for exam and job forms: target KB sizes, why quality drops, DPI myths, and the settings that keep a face readable.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>.article p,.article li{color:#334155;font-size:.98rem;line-height:1.75}.article h2{margin-top:1.8rem}</style>
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="blog.html">Blog</a> › Resize a photo</div>
+    <h1>How to resize a photo without losing quality</h1>
+    <p>6 min read · Photo tools</p>
+  </div>
+</div>
+
+<main>
+<div class="container container-narrow article">
+  <p>Every application season the same message arrives: “Photo must be between 20 KB and 50 KB, dimensions 200×230 px.” You compress the photo, upload it, and the preview shows a blurred, blocky face. What went wrong?</p>
+
+  <h2>The two different things called “resize”</h2>
+  <p><b>Dimension resize</b> changes the pixel grid: 4032×3024 becomes 800×600. <b>File-size compression</b> changes how many bytes are used to describe that grid, through the JPEG quality setting. Forms usually demand both at once, and they are not the same operation.</p>
+  <p>Shrinking dimensions is usually harmless — you are throwing away detail you cannot see on a phone screen anyway. Squeezing a 3 MB file down to 20 KB <i>without</i> reducing dimensions is where the damage happens: the encoder has to discard so much information that flat areas turn into visible blocks.</p>
+
+  <h2>Do it in the right order</h2>
+  <ol>
+    <li><b>Resize dimensions first</b> to roughly what the form asks for, or a bit above it (1.5×) in case the form accepts a larger file.</li>
+    <li><b>Then set quality</b> so the file lands inside the KB window.</li>
+    <li><b>Check the face</b> at 100% zoom, not in the thumbnail.</li>
+  </ol>
+  <p>If you compress first and resize afterwards, you keep all the compression artefacts and lose the pixels that could have hidden them. Our <a href="image-compress.html">image compressor</a> accepts a target KB value and automatically tries quality levels, then falls back to reducing dimensions if quality alone cannot reach the target.</p>
+
+  <h2>Typical limits worth knowing</h2>
+  <table class="tbl">
+    <tr><th>Where</th><th>Photo</th><th>Signature</th></tr>
+    <tr><td>Central exams (SSC, RRB style)</td><td>20–50 KB</td><td>10–20 KB</td></tr>
+    <tr><td>UPSC style forms</td><td>20–300 KB</td><td>20–300 KB</td></tr>
+    <tr><td>Bank &amp; insurance portals</td><td>20–50 KB</td><td>10–20 KB</td></tr>
+    <tr><td>State PSC portals</td><td>30–100 KB</td><td>20–50 KB</td></tr>
+  </table>
+
+  <h2>DPI does not change file size — dimension does</h2>
+  <p>A JPEG has no inherent “DPI”; the DPI field is just a suggestion for printers. A 600×600 photo is 600×600 whatever DPI label it carries. Forms that ask for “200 DPI, 200×230 pixels” are describing the print size they expect, not a separate setting you have to fight with. Control the pixels and the KB; the DPI label is cosmetic for uploads.</p>
+
+  <h2>Signatures are the hard part</h2>
+  <p>A signature on white paper compresses badly because thin black strokes sit on a noisy background. Two fixes that work better than lowering quality:</p>
+  <ul>
+    <li>Increase contrast before compressing so the background becomes truly white.</li>
+    <li>Crop tight — a signature occupying 70% of the frame needs far fewer pixels than one occupying 20%.</li>
+  </ul>
+
+  <h2>Checklist before you upload</h2>
+  <ul>
+    <li>File size inside the stated range (check both minimum and maximum — many forms reject files that are too small).</li>
+    <li>Format is JPG unless PNG is explicitly allowed.</li>
+    <li>Face is sharp at 100% zoom; no grey haze over the background.</li>
+    <li>Name the file sensibly — some portals reject names with spaces or symbols.</li>
+  </ul>
+
+  <div class="note"><div><b>Try it:</b> the <a href="image-compress.html">image compressor</a> does all of this locally, and <a href="passport.html">passport photo</a> builds a printable sheet once the single photo is ready.</div></div>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

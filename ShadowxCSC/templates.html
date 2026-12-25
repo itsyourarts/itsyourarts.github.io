@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Printable Templates — Ruled Paper, Forms & Cards | ShadowxCSC</title>
+<meta name="description" content="Download ready printable templates: ruled and graph paper, attendance sheet, visiting cards, receipt book, leave application and more. Print or save as PDF free.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  .tpl-stage{background:#eef0f6;border-radius:14px;padding:1rem;overflow:auto}
+  .tpl-page{background:#fff;width:100%;max-width:760px;margin:0 auto;padding:28px 30px;box-shadow:0 14px 40px rgba(15,23,42,.16);
+    font-family:'Segoe UI',Arial,sans-serif;color:#111;min-height:900px}
+  .rules{height:20px;border-bottom:1px solid #cfd8e3}
+  .graph{height:20px;background-image:linear-gradient(90deg,#e3e9f2 1px,transparent 1px),linear-gradient(#e3e9f2 1px,transparent 1px);
+    background-size:20px 20px;border:1px solid #cfd8e3}
+  .tpl-page table{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}
+  .tpl-page table th,.tpl-page table td{border:1px solid #b9c3d1;padding:5px 6px;text-align:left}
+  .tpl-page table th{background:#f1f4f9;font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+  .tpl-page h2{font-size:16px;margin:0 0 2px}
+  .tpl-page .sub{font-size:10px;color:#6b7280;margin-bottom:10px}
+  .vcard{width:88mm;height:50mm;border:1px dashed #cfd8e3;border-radius:3px;padding:7mm;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center}
+  .vcard h3{margin:0;font-size:14px;color:#111}
+  .vcard p{margin:1px 0;font-size:9px;color:#4b5563}
+  @media print{
+    .site-nav,.site-footer,.no-print,.page-head,.chips,.tabs{display:none!important}
+    .tpl-stage{background:#fff;padding:0}
+    .tpl-page{box-shadow:none;max-width:none;padding:0;min-height:auto}
+    .tpl-layout{display:block}
+    @page{size:A4;margin:12mm}
+  }
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="tools.html">Tools</a> › Templates</div>
+    <h1>Printable Templates</h1>
+    <p>Pick a template, fill the few fields it needs, then print or save as PDF. No sign-up, no watermark, and everything fits an A4 page at true scale.</p>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="chips" id="tplChips" style="margin-bottom:1rem"></div>
+  <div class="row" style="margin-bottom:1rem">
+    <div class="field"><label>Header title (appears on most templates)</label><input type="text" id="t_title" value="ShadowxCSC Stationery"></div>
+    <div class="field"><label>Sub-line</label><input type="text" id="t_sub" value="Lucknow · 2026"></div>
+  </div>
+  <div class="btn-row no-print" style="margin-bottom:1rem">
+    <button class="btn" id="printBtn">🖨 Print / Save as PDF</button>
+    <span class="status" id="status" style="align-self:center"></span>
+  </div>
+
+  <div class="tpl-layout">
+    <div class="tpl-stage"><div class="tpl-page" id="tplPage"></div></div>
+  </div>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script>
+(function(){
+  'use strict';
+  function v(id){ var n=document.getElementById(id); return n?n.value:''; }
+  function head(){
+    return '<h2>'+SX.esc(v('t_title'))+'</h2><div class="sub">'+SX.esc(v('t_sub'))+'</div>';
+  }
+
+  var TEMPLATES={
+    ruled:{name:'Ruled paper', build:function(){
+      var rows='';
+      for(var i=0;i<34;i++) rows+='<div class="rules"></div>';
+      return head()+rows;
+    }},
+    graph:{name:'Graph paper', build:function(){
+      var rows='';
+      for(var i=0;i<34;i++) rows+='<div class="graph"></div>';
+      return head()+rows;
+    }},
+    attendance:{name:'Attendance sheet', build:function(){
+      var rows='';
+      for(var i=1;i<=22;i++) rows+='<tr><td>'+i+'</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+      return head()+'<table><thead><tr><th>#</th><th>Name</th><th>Class / Dept</th><th>1–7</th><th>8–15</th><th>16–23</th><th>24–31</th></tr></thead><tbody>'+rows+'</tbody></table>';
+    }},
+    receipt:{name:'Receipt book', build:function(){
+      var out=head();
+      for(var i=1;i<=4;i++){
+        out+='<div style="border:1px solid #b9c3d1;border-radius:4px;padding:10px;margin-bottom:10px;font-size:11px">'+
+          '<b>Receipt No. ______</b> &nbsp; Date: ____________<br><br>'+
+          'Received with thanks from ________________________________________ the sum of Rs. ____________________ '+
+          '(Rupees ________________________________________________ ).<br><br>'+
+          'Towards: __________________________________________<br><br>'+
+          '<div style="display:flex;justify-content:space-between;margin-top:14px"><span>Mode: Cash / UPI / Bank</span><span>Signature: ____________</span></div></div>';
+      }
+      return out;
+    }},
+    visiting:{name:'Visiting cards', build:function(){
+      var card='<div class="vcard"><h3>'+SX.esc(v('t_title'))+'</h3><p>Proprietor name</p><p>+91 98765 43210</p><p>hello@example.in</p><p>Address line, City – PIN</p></div>';
+      return head()+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8mm;margin-top:10px">'+card+card+card+card+'</div>';
+    }},
+    leave:{name:'Leave application', build:function(){
+      return head()+
+        '<div style="font-size:12px;line-height:2.1;margin-top:10px">To,<br>The Manager / Principal,<br>________________________<br><br>'+
+        'Subject: Application for leave<br><br>Respected Sir / Madam,<br><br>'+
+        'I, ______________________________, working as ______________________ in your organisation, '+
+        'request leave from <b>__________</b> to <b>__________</b> (total ______ days) due to '+
+        '________________________________________________.<br><br>'+
+        'I will hand over my pending work to ______________________ before going on leave. '+
+        'Kindly consider this request and grant me leave.<br><br>'+
+        'Thanking you,<br><br><br>Date: ____________<br>Place: ____________<br><br>'+
+        'Yours sincerely,<br><br>________________________<br>Signature</div>';
+    }},
+    bill:{name:'Simple bill format', build:function(){
+      var rows='';
+      for(var i=1;i<=12;i++) rows+='<tr><td>'+i+'</td><td></td><td></td><td></td><td></td></tr>';
+      return head()+'<div style="display:flex;justify-content:space-between;font-size:11px;margin:8px 0">'+
+        '<span>Bill No.: ______________</span><span>Date: ____________</span></div>'+
+        'Customer: ____________________________________ Phone: ______________</div>'+
+        '<table><thead><tr><th>#</th><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>'+rows+
+        '<tr><th colspan="4" style="text-align:right">Total</th><th></th></tr></tbody></table>'+
+        '<div style="margin-top:26px;display:flex;justify-content:space-between;font-size:11px"><span>Customer signature</span><span>For '+SX.esc(v('t_title'))+'</span></div>';
+    }},
+    weekly:{name:'Weekly planner', build:function(){
+      var days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+      return head()+days.map(function(d){
+        return '<div style="border:1px solid #cfd8e3;border-radius:4px;margin-bottom:6px;padding:6px 8px;font-size:11px;min-height:52px">'+
+          '<b>'+d+'</b><div style="border-top:1px dashed #e3e9f2;margin-top:5px;height:26px"></div></div>';
+      }).join('');
+    }}
+  };
+
+  var chips=document.getElementById('tplChips');
+  chips.innerHTML=Object.keys(TEMPLATES).map(function(k,i){
+    return '<button class="chip'+(i===0?' active':'')+'" data-t="'+k+'">'+TEMPLATES[k].name+'</button>';
+  }).join('');
+
+  function paint(){
+    var active=chips.querySelector('.chip.active');
+    var key=active?active.dataset.t:'ruled';
+    document.getElementById('tplPage').innerHTML=TEMPLATES[key].build();
+    document.getElementById('status').textContent='Ready';
+  }
+  chips.addEventListener('click',function(e){
+    var b=e.target.closest('[data-t]'); if(!b) return;
+    chips.querySelectorAll('.chip').forEach(function(c){c.classList.remove('active');});
+    b.classList.add('active'); paint();
+  });
+  document.addEventListener('input',paint);
+  document.getElementById('printBtn').addEventListener('click',function(){ window.print(); });
+
+  paint();
+})();
+</script>
+</body>
+</html>

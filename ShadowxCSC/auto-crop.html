@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auto Crop ID Cards to A4 Sheet — Aadhaar & PAN Print | ShadowxCSC</title>
+<meta name="description" content="Upload ID card photos and arrange them neatly on an A4 sheet ready to print. Choose Aadhaar, PAN or card size, copies and margins, then download PDF.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  .ac-layout{display:grid;grid-template-columns:360px 1fr;gap:1.2rem;align-items:start}
+  @media(max-width:1050px){.ac-layout{grid-template-columns:1fr}}
+  .stage{background:#eef0f6;border-radius:14px;padding:1rem;overflow:auto;display:grid;place-items:center}
+  .stage canvas{background:#fff;box-shadow:0 12px 32px rgba(15,23,42,.18);max-width:100%;height:auto}
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="tools.html">Tools</a> › Auto Crop to A4</div>
+    <h1>Auto Crop &amp; Arrange on A4</h1>
+    <p>Drop photos of Aadhaar, PAN or any card — this tool crops each to the exact card ratio and tiles the copies on one A4 page so the print comes out the right size.</p>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="ac-layout">
+    <div class="no-print">
+      <div class="panel">
+        <div class="panel-title"><h3>1 · Photos</h3><span class="status" id="status">Ready</span></div>
+        <div class="drop" id="drop">
+          <div class="ico">⧈</div>
+          <strong>Drop card photos or click to browse</strong>
+          <span class="small">Front and back both — drag to reorder not needed</span>
+          <input type="file" id="fileInput" accept="image/*" multiple class="hidden">
+        </div>
+        <ul class="filelist" id="fileList"></ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><h3>2 · Layout</h3></div>
+        <div class="field"><label>Card type</label>
+          <select id="cardType">
+            <option value="85.6x54" selected>Aadhaar / credit card — 85.6 × 54 mm</option>
+            <option value="85.6x53.98">PAN card — 85.6 × 54 mm (same)</option>
+            <option value="210x99">Aadhaar letter strip — 210 × 99 mm</option>
+            <option value="custom">Custom size…</option>
+          </select>
+        </div>
+        <div class="row hidden" id="customRow">
+          <div class="field"><label>Width (mm)</label><input type="number" id="cw" value="85.6" step="0.1"></div>
+          <div class="field"><label>Height (mm)</label><input type="number" id="ch" value="54" step="0.1"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Copies per photo</label><select id="copies"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select></div>
+          <div class="field"><label>Gap (mm)</label><input type="number" id="gap" value="4" min="0" step="1"></div>
+        </div>
+        <label class="check" style="margin-bottom:.5rem"><input type="checkbox" id="cut" checked> Cutting guides</label>
+        <label class="check" style="margin-bottom:.8rem"><input type="checkbox" id="fitCrop" checked> Auto-crop edges (trim background)</label>
+        <div class="btn-row">
+          <button class="btn" id="build" disabled>⧈ Build A4 sheet</button>
+          <button class="btn btn-outline" id="dlPdf" disabled>⬇ PDF</button>
+          <button class="btn btn-ghost" id="dlPng" disabled>⬇ PNG</button>
+        </div>
+        <p class="status" id="result" style="margin-top:.6rem"></p>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel no-print" style="display:flex;justify-content:space-between;align-items:center">
+        <b style="color:var(--ink)">A4 preview</b><span class="small" id="info" style="color:var(--muted)"></span>
+      </div>
+      <div class="stage"><canvas id="sheet"></canvas></div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script src="assets/vendor/jspdf.umd.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  var photos=[]; /* {img, name} */
+  var el={drop:document.getElementById('drop'),input:document.getElementById('fileInput'),list:document.getElementById('fileList'),
+    status:document.getElementById('status'),cardType:document.getElementById('cardType'),customRow:document.getElementById('customRow'),
+    cw:document.getElementById('cw'),ch:document.getElementById('ch'),copies:document.getElementById('copies'),gap:document.getElementById('gap'),
+    cut:document.getElementById('cut'),fitCrop:document.getElementById('fitCrop'),build:document.getElementById('build'),
+    dlPdf:document.getElementById('dlPdf'),dlPng:document.getElementById('dlPng'),sheet:document.getElementById('sheet'),
+    result:document.getElementById('result'),info:document.getElementById('info')};
+
+  el.drop.addEventListener('click',function(){el.input.click();});
+  ['dragenter','dragover'].forEach(function(e){el.drop.addEventListener(e,function(ev){ev.preventDefault();el.drop.classList.add('drag');});});
+  ['dragleave','drop'].forEach(function(e){el.drop.addEventListener(e,function(ev){ev.preventDefault();el.drop.classList.remove('drag');});});
+  el.drop.addEventListener('drop',function(e){add(e.dataTransfer.files);});
+  el.input.addEventListener('change',function(){add(el.input.files);el.input.value='';});
+  el.cardType.addEventListener('change',function(){ el.customRow.classList.toggle('hidden',el.cardType.value!=='custom'); });
+
+  async function add(files){
+    for(var i=0;i<files.length;i++){
+      var f=files[i];
+      if(!/^image\//.test(f.type)) continue;
+      try{
+        var url=await SX.readFile(f,'dataURL');
+        var img=await SX.loadImage(url);
+        photos.push({img:img,name:f.name});
+      }catch(e){}
+    }
+    renderList();
+    el.build.disabled=!photos.length;
+  }
+  function renderList(){
+    el.list.innerHTML=photos.map(function(p,i){
+      return '<li><span>🪪</span><span class="name">'+SX.esc(p.name)+'</span><span class="size">'+p.img.naturalWidth+'×'+p.img.naturalHeight+'</span><button class="x" data-i="'+i+'">✕</button></li>';
+    }).join('');
+    el.status.textContent=photos.length?photos.length+' photo(s) ready':'Ready';
+    el.status.className='status'+(photos.length?' ok':'');
+  }
+  el.list.addEventListener('click',function(e){
+    var b=e.target.closest('.x'); if(!b) return;
+    photos.splice(+b.dataset.i,1); renderList(); el.build.disabled=!photos.length;
+  });
+
+  function cardSize(){
+    if(el.cardType.value==='custom') return [+el.cw.value||85.6, +el.ch.value||54];
+    var p=el.cardType.value.split('x');
+    return [parseFloat(p[0]),parseFloat(p[1])];
+  }
+
+  /* trim near-uniform border (background of the scanned card photo) */
+  function trim(img, cvs){
+    var w=img.naturalWidth, h=img.naturalHeight;
+    cvs.width=w; cvs.height=h;
+    var ctx=cvs.getContext('2d');
+    ctx.drawImage(img,0,0);
+    if(!el.fitCrop.checked) return cvs;
+    var data=ctx.getImageData(0,0,w,h).data;
+    function px(x,y){ var i=(y*w+x)*4; return [data[i],data[i+1],data[i+2]]; }
+    var corner=px(2,2);
+    function near(c,t){ return Math.abs(c[0]-t[0])<26 && Math.abs(c[1]-t[1])<26 && Math.abs(c[2]-t[2])<26; }
+    var top=0,bottom=h-1,left=0,right=w-1;
+    while(top<h-1 && near(px(Math.floor(w/2),top),corner)) top++;
+    while(bottom>top+5 && near(px(Math.floor(w/2),bottom),corner)) bottom--;
+    while(left<w-1 && near(px(left,Math.floor(h/2)),corner)) left++;
+    while(right>left+5 && near(px(right,Math.floor(h/2)),corner)) right--;
+    if((right-left)>w*0.3 && (bottom-top)>h*0.3){
+      var out=document.createElement('canvas');
+      out.width=right-left; out.height=bottom-top;
+      out.getContext('2d').drawImage(cvs,left,top,out.width,out.height,0,0,out.width,out.height);
+      return out;
+    }
+    return cvs;
+  }
+
+  el.build.addEventListener('click',function(){
+    if(!photos.length) return;
+    var dpi=300, perMm=dpi/25.4;
+    var A4=[210,297];
+    var cs=cardSize();
+    var gap=+el.gap.value||0;
+    var sheet=el.sheet;
+    sheet.width=Math.round(A4[0]*perMm); sheet.height=Math.round(A4[1]*perMm);
+    var ctx=sheet.getContext('2d');
+    ctx.fillStyle='#fff'; ctx.fillRect(0,0,sheet.width,sheet.height);
+
+    var margin=8;
+    var availW=A4[0]-margin*2+gap, availH=A4[1]-margin*2+gap;
+    var cols=Math.max(1,Math.floor(availW/(cs[0]+gap)));
+    var rows=Math.max(1,Math.floor(availH/(cs[1]+gap)));
+    var perPage=cols*rows;
+    var copiesEach=+el.copies.value||1;
+
+    /* build ordered queue of images */
+    var queue=[];
+    photos.forEach(function(p){ for(var k=0;k<copiesEach;k++) queue.push(p); });
+    var count=Math.min(queue.length,perPage);
+
+    var startX=((A4[0]-(cols*cs[0]+(cols-1)*gap))/2)*perMm;
+    var startY=Math.max(margin*perMm,((A4[1]-(rows*cs[1]+(rows-1)*gap))/2)*perMm);
+
+    var tmp=document.createElement('canvas');
+    for(var i=0;i<count;i++){
+      var col=i%cols, row=Math.floor(i/cols);
+      var x=startX+col*(cs[0]+gap)*perMm;
+      var y=startY+row*(cs[1]+gap)*perMm;
+      var w=cs[0]*perMm, h=cs[1]*perMm;
+
+      var src=trim(queue[i].img, tmp);
+      /* cover-fit into card box */
+      var sr=src.width/src.height, dr=w/h;
+      var sw=src.width, sh=src.height, sx=0, sy=0;
+      if(sr>dr){ sw=src.height*dr; sx=(src.width-sw)/2; }
+      else { sh=src.width/dr; sy=(src.height-sh)/2; }
+      ctx.drawImage(src,sx,sy,sw,sh,x,y,w,h);
+
+      if(el.cut.checked){
+        ctx.strokeStyle='rgba(130,130,150,.65)'; ctx.setLineDash([7,7]); ctx.lineWidth=1.4;
+        ctx.strokeRect(x,y,w,h); ctx.setLineDash([]);
+      }
+    }
+    el.dlPdf.disabled=el.dlPng.disabled=false;
+    el.info.textContent=count+' card(s) on A4 · '+cs[0]+'×'+cs[1]+' mm · 300 DPI';
+    el.result.className='status ok';
+    el.result.textContent='Sheet built: '+count+' card image(s). '+(queue.length>perPage?('Only '+perPage+' fit on one page — reduce copies.'):'');
+    SX.toast('Sheet ready','ok');
+  });
+
+  el.dlPng.addEventListener('click',function(){
+    el.sheet.toBlob(function(b){ SX.download(b,'shadowxcsc-cards-a4.png'); },'image/png');
+  });
+  el.dlPdf.addEventListener('click',function(){
+    var jsPDF=window.jspdf.jsPDF;
+    var pdf=new jsPDF({unit:'mm',format:'a4'});
+    pdf.addImage(el.sheet.toDataURL('image/jpeg',0.95),'JPEG',0,0,210,297);
+    SX.download(pdf.output('blob'),'shadowxcsc-cards-a4.pdf');
+  });
+
+  renderList();
+})();
+</script>
+</body>
+</html>

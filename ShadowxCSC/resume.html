@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Resume Maker — ATS Friendly Resume Builder | ShadowxCSC</title>
+<meta name="description" content="Build an ATS-friendly resume online free. Add experience, education and skills, pick a template, preview live and download a text-based PDF recruiters' software can read.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  .resume-layout{display:grid;grid-template-columns:400px 1fr;gap:1.2rem;align-items:start}
+  @media(max-width:1050px){.resume-layout{grid-template-columns:1fr}}
+  .form-scroll{max-height:none}
+  .exp-item{border:1px solid var(--line);border-radius:10px;padding:.7rem;margin-bottom:.6rem;background:#fcfcff}
+  .exp-item .del{float:right;background:none;border:0;color:var(--danger);cursor:pointer;font-size:1rem}
+  .sheet-holder{background:#eef0f6;border-radius:14px;padding:1rem;overflow:auto}
+  /* ---- resume paper styles ---- */
+  .rz{background:#fff;width:100%;max-width:760px;margin:0 auto;padding:34px 38px;min-height:980px;
+      box-shadow:0 14px 40px rgba(15,23,42,.16);font-family:'Segoe UI',Arial,sans-serif;font-size:12.5px;color:#1f2937;line-height:1.5}
+  .rz h1{font-size:25px;margin:0;letter-spacing:-.3px;color:#111827}
+  .rz .role{font-size:13.5px;color:#6d28d9;font-weight:600;margin:2px 0 6px}
+  .rz .contact{font-size:11px;color:#4b5563;display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:10px}
+  .rz .sec{margin-top:14px}
+  .rz .sec h2{font-size:12px;text-transform:uppercase;letter-spacing:1.1px;color:#6d28d9;border-bottom:1.5px solid #e5e7eb;padding-bottom:3px;margin:0 0 7px}
+  .rz .job{margin-bottom:9px}
+  .rz .job .top{display:flex;justify-content:space-between;gap:10px;font-size:12px}
+  .rz .job .top b{color:#111827}
+  .rz .job .top span{color:#6b7280;font-size:11px;white-space:nowrap}
+  .rz .job .sub{font-size:11.5px;color:#4b5563;font-style:italic}
+  .rz ul{margin:3px 0 0;padding-left:16px}
+  .rz li{margin-bottom:2px}
+  .rz .skills{display:flex;flex-wrap:wrap;gap:5px}
+  .rz .skills span{background:#f3f0ff;color:#4c1d95;border-radius:4px;padding:1px 7px;font-size:11px}
+  /* template variants */
+  .rz.tpl-modern{font-family:'Segoe UI',Arial,sans-serif}
+  .rz.tpl-classic{font-family:Georgia,'Times New Roman',serif}
+  .rz.tpl-classic h1{font-family:Georgia,serif;letter-spacing:0}
+  .rz.tpl-classic .sec h2{color:#111827;border-bottom-color:#111827;letter-spacing:2px}
+  .rz.tpl-classic .role{color:#374151}
+  .rz.tpl-side{padding:0;display:grid;grid-template-columns:220px 1fr;min-height:980px}
+  .rz.tpl-side .side{background:#2b0b5e;color:#e9e4ff;padding:26px 18px}
+  .rz.tpl-side .side h1{color:#fff;font-size:20px}
+  .rz.tpl-side .side .role{color:#c4b5fd}
+  .rz.tpl-side .side .contact{color:#d6cdf5;flex-direction:column;gap:3px}
+  .rz.tpl-side .side .sec h2{color:#c4b5fd;border-bottom-color:rgba(255,255,255,.25)}
+  .rz.tpl-side .side .skills span{background:rgba(255,255,255,.14);color:#fff}
+  .rz.tpl-side .main{padding:26px 22px}
+  @media print{
+    .site-nav,.site-footer,.form-scroll,.no-print{display:none!important}
+    .sheet-holder{background:#fff;padding:0}
+    .rz{box-shadow:none;max-width:none;padding:0;min-height:0}
+    .resume-layout{display:block}
+  }
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="tools.html">Tools</a> › Resume Maker</div>
+    <h1>Resume Maker (ATS Friendly)</h1>
+    <p>Fill the form, watch the resume build itself, then download a real text-based PDF — not an image — so applicant tracking systems can read every keyword.</p>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="resume-layout">
+    <div class="form-scroll">
+      <div class="panel">
+        <div class="panel-title"><h3>Template</h3>
+          <select id="tpl" style="width:auto">
+            <option value="modern" selected>Modern</option>
+            <option value="classic">Classic (serif)</option>
+            <option value="side">Sidebar</option>
+          </select>
+        </div>
+        <div class="panel-title"><h3>Basics</h3></div>
+        <div class="row">
+          <div class="field"><label>Full name</label><input type="text" id="r_name" value="Aarav Sharma"></div>
+          <div class="field"><label>Target role</label><input type="text" id="r_role" value="Accounts Executive"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Mobile</label><input type="text" id="r_phone" value="+91 98765 43210"></div>
+          <div class="field"><label>Email</label><input type="text" id="r_email" value="aarav.sharma@email.com"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>City</label><input type="text" id="r_city" value="Lucknow, Uttar Pradesh"></div>
+          <div class="field"><label>LinkedIn / portfolio</label><input type="text" id="r_link" value="linkedin.com/in/aaravsharma"></div>
+        </div>
+        <div class="field"><label>Professional summary</label>
+          <textarea id="r_summary" rows="3">Accounts executive with 4 years of experience in GST filing, TDS reconciliation and MIS reporting. Reduced monthly closing time by 30% by automating ledger checks in Excel.</textarea>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><h3>Work experience</h3><button class="btn btn-sm btn-outline" id="addExp">+ Add</button></div>
+        <div id="expList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><h3>Education</h3><button class="btn btn-sm btn-outline" id="addEdu">+ Add</button></div>
+        <div id="eduList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><h3>Skills &amp; extras</h3></div>
+        <div class="field"><label>Skills (comma separated)</label>
+          <textarea id="r_skills" rows="2">GST Filing, TDS, Tally Prime, Advanced Excel, MIS Reporting, Bank Reconciliation</textarea>
+        </div>
+        <div class="field"><label>Certifications / achievements (one per line)</label>
+          <textarea id="r_certs" rows="2">NISM Series VIII — Securities Operations
+Advanced Excel Certification, 2023</textarea>
+        </div>
+        <div class="field"><label>Languages</label><input type="text" id="r_langs" value="Hindi (Native), English (Fluent)"></div>
+        <div class="btn-row">
+          <button class="btn" id="dlPdf">⬇ Download PDF</button>
+          <button class="btn btn-outline" id="printBtn">🖨 Print</button>
+          <button class="btn btn-ghost" id="atsCheck">✓ ATS check</button>
+        </div>
+        <p class="status" id="atsResult" style="margin-top:.7rem"></p>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel no-print" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+        <div><b style="color:var(--ink)">Live preview</b> <span class="small" style="color:var(--muted)">— updates as you type</span></div>
+        <span class="small" style="color:var(--muted)" id="pageInfo"></span>
+      </div>
+      <div class="sheet-holder">
+        <div class="rz tpl-modern" id="resume"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script src="assets/vendor/jspdf.umd.min.js"></script>
+<script src="assets/js/tools/resume.js"></script>
+</body>
+</html>

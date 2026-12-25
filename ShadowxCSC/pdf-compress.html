@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Compressor — Reduce PDF Size to KB Free | ShadowxCSC</title>
+<meta name="description" content="Compress PDF files online for free. Choose a target size, the tool re-encodes pages and shows the before/after size. Runs entirely in your browser.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<header id="site-header"></header>
+
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="tools.html">Tools</a> › PDF Compressor</div>
+    <h1>PDF Compressor</h1>
+    <p>Shrink a heavy PDF so it fits an upload limit. Pages are re-encoded with a quality and DPI you control, and you see the real size before saving.</p>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="tool-shell">
+    <div>
+      <div class="panel">
+        <div class="panel-title"><h2>1 · Choose a PDF</h2><span class="status" id="status">Ready</span></div>
+        <div class="drop" id="drop">
+          <div class="ico">⇪</div>
+          <strong>Drop your PDF here or click to browse</strong>
+          <span class="small">Free · unlimited · nothing is uploaded</span>
+          <input type="file" id="fileInput" accept="application/pdf" class="hidden">
+        </div>
+        <ul class="filelist" id="fileList"></ul>
+
+        <div class="panel-title" style="margin-top:1.2rem"><h3>2 · Compression settings</h3></div>
+        <div class="row">
+          <div class="field">
+            <label for="mode">Preset</label>
+            <select id="mode">
+              <option value="high">High quality — light compression</option>
+              <option value="balanced" selected>Balanced — recommended</option>
+              <option value="small">Smallest file — screen reading</option>
+              <option value="target">Target size (I need a KB limit)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="targetKb">Target size (KB)</label>
+            <input type="number" id="targetKb" value="200" min="20" step="10" disabled>
+            <div class="hint">Auto-tunes DPI + quality until it fits.</div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="quality">JPEG quality <span id="qVal" class="mono">0.7</span></label>
+          <input type="range" id="quality" min="0.2" max="0.95" step="0.05" value="0.7">
+        </div>
+        <div class="field">
+          <label for="dpi">Render DPI <span id="dpiVal" class="mono">120</span></label>
+          <input type="range" id="dpi" min="60" max="200" step="10" value="120">
+          <div class="hint">Lower DPI = smaller file. 120 is fine for reading, 200 for printing.</div>
+        </div>
+        <label class="check"><input type="checkbox" id="gray"> Convert pages to grayscale (smaller still)</label>
+
+        <div class="progress"><i id="bar"></i></div>
+        <div class="btn-row" style="margin-top:.9rem">
+          <button class="btn" id="run" disabled>⚙ Compress PDF</button>
+          <button class="btn btn-outline" id="download" disabled>⬇ Download</button>
+          <button class="btn btn-ghost" id="reset">↺ Reset</button>
+        </div>
+        <p class="status" id="result" style="margin-top:.7rem"></p>
+      </div>
+    </div>
+
+    <aside>
+      <div class="side-card">
+        <h3>Related PDF tools</h3>
+        <ul class="side-links">
+          <li><span class="dot"></span><a href="pdf-editor.html">PDF Editor &amp; Merger</a></li>
+          <li><span class="dot"></span><a href="pdf-to-image.html">PDF → Image / Text</a></li>
+          <li><span class="dot"></span><a href="image-compress.html">Image Compressor</a></li>
+        </ul>
+      </div>
+      <div class="side-card" style="margin-top:1rem">
+        <h3>Why is my PDF so big?</h3>
+        <p class="small" style="color:var(--muted);margin:0">Usually it is scanned pages stored as huge uncompressed images. Re-encoding those pages at a sane DPI is what actually cuts 10 MB down to 300 KB.</p>
+      </div>
+      <div class="ad-slot" style="margin-top:1rem">Advertisement</div>
+    </aside>
+  </div>
+
+  <section>
+    <h2 style="font-size:1.3rem">FAQ</h2>
+    <details class="faq"><summary>Will the text stay selectable?</summary><p>This method rasterises pages, so text becomes an image (same approach most free online compressors use). If you need selectable text, prefer the light preset or trim pages in the <a href="pdf-editor.html">PDF Editor</a> first.</p></details>
+    <details class="faq"><summary>What size can I expect?</summary><p>Typical scanned documents drop 70–95%. A 10 MB scan at 120 DPI, quality 0.7 usually lands near 300–800 KB.</p></details>
+    <details class="faq"><summary>Is there a file size limit?</summary><p>Only your device memory. 300-page files work on a laptop; on a phone try splitting first.</p></details>
+  </section>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="assets/js/app.js"></script>
+<script src="assets/vendor/pdf.min.js"></script>
+<script src="assets/vendor/jspdf.umd.min.js"></script>
+<script src="assets/js/tools/pdf-compress.js"></script>
+</body>
+</html>
